@@ -166,18 +166,20 @@ async function handleSubmit() {
               </optgroup>
               <hr />
               <optgroup label="Gasto">
-                <option value="# MENSUALIDADES #">Mensualidades</option>
-                <option value="# COMIDA #">Comida</option>
-                <option value="# HOGAR #">Hogar</option>
-                <option value="# COMIDAS FUERA #">Comidas fuera</option>
-                <option value="# CACHARROS #">Cacharros</option>
-                <option value="# OCIO #">Ocio</option>
-                <option value="# TRANSPORTE #">Transporte</option>
-                <option value="# SANIDAD #">Sanidad</option>
-                <option value="# ROPA #">Ropa</option>
-                <option value="# VIDA DIARIA #">Vida diaria</option>
-                <option value="# REGALOS #">Regalos</option>
-                <option value="# OTROS #">Otros</option>
+                <option value="VIDA DIARIA" selected>Vida diaria</option>
+                <option value="MENSUALIDADES">Mensualidades</option>
+                <option value="COMIDA">Comida</option>
+                <option value="HOGAR">Hogar</option>
+                <option value="CAPRICHOS">Caprichos</option>
+                <option value="COMIDAS FUERA">Comidas fuera</option>
+                <option value="CACHARROS">Cacharros</option>
+                <option value="OCIO">Ocio</option>
+                <option value="TRANSPORTE">Transporte</option>
+                <option value="SANIDAD">Sanidad</option>
+                <option value="ROPA">Ropa</option>
+                <option value="VIAJES">Viajes</option>
+                <option value="REGALOS">Regalos</option>
+                <option value="OTROS">Otros</option>
               </optgroup>
             </select>
 
