@@ -1,0 +1,25 @@
+// Iconos de línea (viewBox 24x24). El color lo hereda del texto (currentColor).
+export const icons = {
+  cart: 'M3 4h2l2.5 11h10L20 7H5.7M9 18.5a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 1 0 0-2.5M16 18.5a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 1 0 0-2.5',
+  sun: 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
+  cutlery: 'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-1.5 0-3 2-3 5v6h3',
+  bus: 'M6 4h12a2 2 0 0 1 2 2v11H4V6a2 2 0 0 1 2-2zM4 11h16M12 4v7M7 17v2.5M17 17v2.5M7.5 14h.01M16.5 14h.01',
+  home: 'M3.5 11.5L12 4l8.5 7.5M6 9.5V20h12V9.5M10 20v-6h4v6',
+  repeat: 'M4 11V9a3 3 0 0 1 3-3h12M16 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3',
+  gamepad: 'M7.5 7h9a5 5 0 0 1 5 5v2.5a2.8 2.8 0 0 1-5 1.7L15.5 15h-7l-1 1.2a2.8 2.8 0 0 1-5-1.7V12a5 5 0 0 1 5-5zM8 9.5v3M6.5 11h3M15 11h.01M17.5 11h.01',
+  star: 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.9l-5.3 2.8 1.1-5.9L3.5 9.7l5.9-.8z',
+  plug: 'M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4',
+  health: 'M9 3.5h6V9h5.5v6H15v5.5H9V15H3.5V9H9z',
+  shirt: 'M8.5 4L3 7l2 4.5 2.5-1V20h9v-9.5l2.5 1L21 7l-5.5-3a3.5 3.5 0 0 1-7 0z',
+  suitcase: 'M4 8h16v12H4zM9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3M9 8v12M15 8v12',
+  gift: 'M4 12v8h16v-8M3 8h18v4H3zM12 8v12M12 8S11 3.5 8.3 3.5a2.2 2.2 0 0 0 0 4.5zM12 8s1-4.5 3.7-4.5a2.2 2.2 0 0 1 0 4.5z',
+  box: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
+  more: 'M6 12h.01M12 12h.01M18 12h.01',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  alert: 'M12 6v7.5M12 17.5h.01',
+  close: 'M7 7l10 10M17 7L7 17',
+  calendar:'M4 6h16v14H4zM4 10h16M8 3.5V7M16 3.5V7',
+  settings: 'M4 7h8M16 7h4M4 17h4M12 17h8M14 5a2 2 0 1 0 0 4a2 2 0 1 0 0-4M10 15a2 2 0 1 0 0 4a2 2 0 1 0 0-4'
+} as const
+
+export type IconName = keyof typeof icons
