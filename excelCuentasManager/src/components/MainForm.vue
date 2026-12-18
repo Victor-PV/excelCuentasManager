@@ -1,123 +1,244 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import AppIcon from './AppIcon.vue'
+import type { IconName } from '../icons'
 
 const ENDPOINT = 'https://script.google.com/macros/s/AKfycbz1CX7gEDsORaHnbESVNJ4RtavX1T_WepWClnWsTdtnTUGwrjyha9hArFjej0eczH2H/exec'
+const API_KEY_TITLE = 'api-cuentas-token'
 
-const token = ref('')
-saveToken();
-
+// Abreviaturas de mes que espera el Apps Script (no cambiar)
 const meses = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC']
-const API_KEY_TITLE = "api-cuentas-token"
 
-const anioSeleccionado = ref(new Date().getFullYear())
-const mesSeleccionado = ref(meses[new Date().getMonth()])
-const diaSeleccionado = ref(new Date().getDate())
+// ---- Token / ajustes ----
+const token = ref(localStorage.getItem(API_KEY_TITLE) ?? '')
+const tokenInput = ref(token.value)
+const showAjustes = ref(!token.value)
 
-const aniosDisponibles = computed(() => {
-  const currentYear = new Date().getFullYear()
-  return Array.from({ length: 100 }, (_, i) => currentYear - 50 + i)
-})
-
-const diasDelMes = computed(() => {
-  const mesIndex = meses.indexOf(mesSeleccionado.value ? mesSeleccionado.value : '');
-  const totalDias = new Date(anioSeleccionado.value, mesIndex + 1, 0).getDate()
-  return Array.from({ length: totalDias }, (_, i) => i + 1)
-})
-
-function onMesChange() {
-  if (diaSeleccionado.value > diasDelMes.value.length) {
-    diaSeleccionado.value = diasDelMes.value.length
-  }
+function guardarToken() {
+  token.value = tokenInput.value.trim()
+  localStorage.setItem(API_KEY_TITLE, token.value)
+  showAjustes.value = !token.value
 }
 
-function onAnioChange() {
-  if (diaSeleccionado.value > diasDelMes.value.length) {
-    diaSeleccionado.value = diasDelMes.value.length
-  }
+function toggleAjustes() {
+  tokenInput.value = token.value
+  showAjustes.value = !showAjustes.value
 }
 
-const tipoGasto = ref('Resumen inversión')
+// ---- Tipo de movimiento ----
+// Los "value" son los textos que el Apps Script busca en la hoja: no cambiarlos.
+type Tipo = 'gasto' | 'ingreso' | 'inversion'
+const tipos: { id: Tipo; label: string; value: string | null }[] = [
+  { id: 'gasto', label: 'Gasto', value: null },
+  { id: 'ingreso', label: 'Ingreso', value: 'Resumen ingresos' },
+  { id: 'inversion', label: 'Inversión', value: 'Resumen inversión' }
+]
+const tipo = ref<Tipo>('gasto')
+
+const categorias: { value: string; label: string; icon: IconName }[] = [
+  { value: 'COMIDA', label: 'Comida', icon: 'cart' },
+  { value: 'VIDA DIARIA', label: 'Vida diaria', icon: 'sun' },
+  { value: 'COMIDAS FUERA', label: 'Comer fuera', icon: 'cutlery' },
+  { value: 'TRANSPORTE', label: 'Transporte', icon: 'bus' },
+  { value: 'HOGAR', label: 'Hogar', icon: 'home' },
+  { value: 'MENSUALIDADES', label: 'Mensualidades', icon: 'repeat' },
+  { value: 'OCIO', label: 'Ocio', icon: 'gamepad' },
+  { value: 'CAPRICHOS', label: 'Caprichos', icon: 'star' },
+  { value: 'CACHARROS', label: 'Cacharros', icon: 'plug' },
+  { value: 'SANIDAD', label: 'Sanidad', icon: 'health' },
+  { value: 'ROPA', label: 'Ropa', icon: 'shirt' },
+  { value: 'VIAJES', label: 'Viajes', icon: 'suitcase' },
+  { value: 'REGALOS', label: 'Regalos', icon: 'gift' },
+  { value: 'OTROS', label: 'Otros', icon: 'box' }
+]
+const NUM_PRINCIPALES = 7
+const categoria = ref('VIDA DIARIA')
+const verTodas = ref(false)
+
+// En pantallas altas caben todas las categorías y no hace falta el botón "Más"
+const consultaAlta = window.matchMedia('(min-height: 790px)')
+const pantallaAlta = ref(consultaAlta.matches)
+const actualizarAlta = () => { pantallaAlta.value = consultaAlta.matches }
+onMounted(() => consultaAlta.addEventListener('change', actualizarAlta))
+onUnmounted(() => consultaAlta.removeEventListener('change', actualizarAlta))
+
+const listaCompleta = computed(() => verTodas.value || pantallaAlta.value)
+const filasCategorias = computed(() => Math.ceil((listaCompleta.value ? categorias.length : NUM_PRINCIPALES + 1) / COLUMNAS))
+
+// Plegada, la lista muestra las principales; si la elegida es otra, ocupa el último hueco
+const categoriasVisibles = computed(() => {
+  if (listaCompleta.value) return categorias
+  const principales = categorias.slice(0, NUM_PRINCIPALES)
+  const elegida = categorias.find(c => c.value === categoria.value)
+  if (!elegida || principales.includes(elegida)) return principales
+  return [...principales.slice(0, -1), elegida]
+})
+
+// Filas de abajo arriba: las primeras de la lista (las más usadas) quedan junto al pulgar.
+// null es el botón "Más"
+const COLUMNAS = 4
+const celdas = computed(() => {
+  const lista = listaCompleta.value ? categoriasVisibles.value : [...categoriasVisibles.value, null]
+  const filas: (typeof lista)[] = []
+  for (let i = 0; i < lista.length; i += COLUMNAS) filas.unshift(lista.slice(i, i + COLUMNAS))
+  return filas.flatMap(fila => fila.map((cat, i) => ({ cat, inicioFila: i === 0 })))
+})
+
+function elegirCategoria(value: string) {
+  categoria.value = value
+  verTodas.value = false
+}
+
+// Valor final que se envía como "tipoGasto"
+const tipoGasto = computed(() =>
+  tipo.value === 'gasto' ? categoria.value : (tipos.find(t => t.id === tipo.value)!.value as string)
+)
+
+const textoBoton = computed(() => {
+  if (loading.value) return 'Enviando…'
+  return 'Guardar ' + tipos.find(t => t.id === tipo.value)!.label.toLowerCase()
+})
+
+// ---- Fecha ----
+type ModoFecha = 'hoy' | 'ayer' | 'otra'
+const modoFecha = ref<ModoFecha>('hoy')
+
+function toInputDate(d: Date): string {
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${d.getFullYear()}-${m}-${day}`
+}
+const fechaOtra = ref(toInputDate(new Date()))
+
+function fechaSeleccionada(): Date {
+  const d = new Date()
+  if (modoFecha.value === 'ayer') d.setDate(d.getDate() - 1)
+  if (modoFecha.value === 'otra' && fechaOtra.value) {
+    const [y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate()] = fechaOtra.value.split('-').map(Number)
+    return new Date(y, m - 1, day)
+  }
+  return d
+}
+
+// ---- Campos ----
+const cantidadTexto = ref('')
 const concepto = ref('')
-const cantidad = ref<number | null>(null)
-const result = ref('')
+
+function parseCantidad(): number | null {
+  const n = Number(cantidadTexto.value.replace(',', '.').trim())
+  return cantidadTexto.value.trim() !== '' && Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null
+}
+
+// ---- Resultado ----
+const loading = ref(false)
+const showResult = ref(false)
 const resultOk = ref(false)
-const resultMes = ref('')
+const resultConDatos = ref(false) // si la tarjeta muestra los datos del movimiento
+const result = ref('')
+const resultFecha = ref('')
 const resultTipoGasto = ref('')
 const resultCantidad = ref('')
 const resultConcepto = ref('')
-const loading = ref(false)
-const showResult = ref(false)
 let resultTimer: ReturnType<typeof setTimeout> | null = null
 
-function saveToken() {
-  const stored = localStorage.getItem(API_KEY_TITLE)
-  if (stored) {
-    token.value = stored
-  } else {
-    const input = prompt('Escribe el token manin: ') ?? ''
-    token.value = input
-    localStorage.setItem(API_KEY_TITLE, input)
+// "12.5" → "12,50"; si el servidor devuelve otra cosa, se muestra tal cual
+const cantidadGuardada = computed(() => {
+  const n = Number(resultCantidad.value)
+  return Number.isFinite(n)
+    ? n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    : resultCantidad.value
+})
+// Categoría con su nombre e icono de la app, si se reconoce
+const categoriaGuardada = computed(() => categorias.find(c => c.value === resultTipoGasto.value))
+
+function cerrarResultado() {
+  if (resultTimer) clearTimeout(resultTimer)
+  showResult.value = false
+}
+
+// El éxito se cierra solo; el error se queda hasta que se cierre o se vuelva a enviar
+function mostrarResultado(ok: boolean, mensaje: string, conDatos = true) {
+  resultConDatos.value = conDatos
+  resultOk.value = ok
+  result.value = mensaje
+  showResult.value = true
+  if (resultTimer) clearTimeout(resultTimer)
+  if (ok) resultTimer = setTimeout(cerrarResultado, 6000)
+}
+
+// ---- Envío ----
+interface Movimiento {
+  token: string
+  anio: number
+  mes: string | undefined
+  dia: number
+  tipoGasto: string
+  concepto: string
+  cantidad: number
+}
+// Movimiento a la espera de que se confirme en el diálogo
+const pendiente = ref<Movimiento | null>(null)
+const dialogo = ref<HTMLDialogElement | null>(null)
+const tipoLabel = computed(() => tipos.find(t => t.id === tipo.value)!.label)
+
+// Valida y pide confirmación; no envía nada
+function handleSubmit() {
+  if (!token.value) {
+    showAjustes.value = true
+    return
   }
-}
+  const cantidad = parseCantidad()
+  if (cantidad === null) {
+    mostrarResultado(false, 'Escribe una cantidad válida', false)
+    return
+  }
 
-function resetToken() {
-  localStorage.removeItem(API_KEY_TITLE)
-  saveToken()
-}
-
-async function handleSubmit() {
-  loading.value = true
-  result.value = ''
-
-  console.log('Imprimimos: ' + anioSeleccionado.value)
-  console.log('Imprimimos: ' + mesSeleccionado.value)
-  console.log('Imprimimos: ' + diaSeleccionado.value)
-  console.log('Imprimimos: ' + tipoGasto.value)
-  console.log('Imprimimos: ' + concepto.value)
-  console.log('Imprimimos: ' + cantidad.value)
-
-  const payload = {
+  const fecha = fechaSeleccionada()
+  const payload: Movimiento = {
     token: token.value,
-    anio: anioSeleccionado.value,
-    mes: mesSeleccionado.value,
-    dia: diaSeleccionado.value,
+    anio: fecha.getFullYear(),
+    mes: meses[fecha.getMonth()],
+    dia: fecha.getDate(),
     tipoGasto: tipoGasto.value,
-    concepto: concepto.value,
-    cantidad: cantidad.value
+    concepto: concepto.value.trim(),
+    cantidad
   }
 
-  try {
-    const res = await fetch(ENDPOINT, {
-      method: 'POST',
-      body: JSON.stringify(payload)
-    })
+  cerrarResultado()
+  // La tarjeta parte de lo enviado; si va bien, se sustituye por lo que devuelva el servidor.
+  // La fecha es siempre la elegida en el formulario
+  resultFecha.value = fecha.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+  resultTipoGasto.value = payload.tipoGasto
+  resultCantidad.value = String(payload.cantidad)
+  resultConcepto.value = payload.concepto
 
+  pendiente.value = payload
+  dialogo.value?.showModal()
+}
+
+async function confirmarEnvio() {
+  const payload = pendiente.value
+  if (!payload) return
+  pendiente.value = null // evita un segundo envío con un doble toque
+  dialogo.value?.close()
+
+  loading.value = true
+  try {
+    const res = await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(payload) })
     const json = await res.json()
 
-    if(json.ok){
-        resultOk.value = true
-        result.value = json.message
-        resultMes.value = json.mes
-        resultTipoGasto.value = json.tipoGasto ? json.tipoGasto.replaceAll("#", "").trim() : ''
-        resultCantidad.value = json.cantidad
-        resultConcepto.value = json.concepto
-    }else{
-        resultOk.value = false
-        result.value = 'Error: ' + json.error
+    if (json.ok) {
+      if (json.tipoGasto) resultTipoGasto.value = String(json.tipoGasto).replace(/#/g, '').trim()
+      if (json.cantidad != null) resultCantidad.value = String(json.cantidad)
+      if (json.concepto) resultConcepto.value = String(json.concepto)
+      mostrarResultado(true, json.message ?? 'Guardado')
+      concepto.value = ''
+      cantidadTexto.value = ''
+    } else {
+      mostrarResultado(false, String(json.error))
     }
-    result.value = json.ok ? json.message : 'Error: ' + json.error
-    if(json.ok){
-        concepto.value = ''
-        cantidad.value = null
-    }
-
-    showResult.value = true
-    if (resultTimer) clearTimeout(resultTimer)
-    resultTimer = setTimeout(() => {
-        showResult.value = false
-    }, 10000)
   } catch (error) {
-    result.value = 'Error: ' + (error as Error).message
+    mostrarResultado(false, (error as Error).message)
   } finally {
     loading.value = false
   }
@@ -125,272 +246,643 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <div class="wrapper">
-    <div class="wrapper2">
-      <header class="top-header">
-        <h2>Gestor gastos</h2>
-      </header>
+  <div class="app">
+    <header class="top">
+      <h2>Gestor gastos</h2>
+      <button type="button" class="icon-btn" aria-label="Ajustes" @click="toggleAjustes"><AppIcon name="settings" /></button>
+    </header>
 
-      <div class="form-container">
-        <fieldset :disabled="loading" class="fieldset-reset">
-          <form @submit.prevent="handleSubmit">
-            <div class="row">
-              <div class="col">
-                <label for="anio">Año:</label>
-                <select id="anio" v-model="anioSeleccionado" @change="onAnioChange">
-                  <option v-for="anio in aniosDisponibles" :key="anio" :value="anio">{{ anio }}</option>
-                </select>
-              </div>
-              <div class="col">
-                <label for="mes">Mes:</label>
-                <select id="mes" v-model="mesSeleccionado" @change="onMesChange">
-                  <option v-for="mes in meses" :key="mes" :value="mes">{{ mes }}</option>
-                </select>
-              </div>
-              <div class="col">
-                <label for="dia">Día:</label>
-                <select id="dia" v-model="diaSeleccionado">
-                  <option v-for="dia in diasDelMes" :key="dia" :value="dia">{{ dia }}</option>
-                </select>
-              </div>
-            </div>
-
-            <label for="tipoGasto">Tipo de gasto:</label>
-            <select id="tipoGasto" v-model="tipoGasto">
-              <optgroup label="Ingresos">
-                <option value="Resumen ingresos">Ingresos</option>
-              </optgroup>
-              <hr />
-              <optgroup label="Ahorro">
-                <option value="Resumen inversión">Inversión</option>
-              </optgroup>
-              <hr />
-              <optgroup label="Gasto">
-                <option value="VIDA DIARIA" selected>Vida diaria</option>
-                <option value="MENSUALIDADES">Mensualidades</option>
-                <option value="COMIDA">Comida</option>
-                <option value="HOGAR">Hogar</option>
-                <option value="CAPRICHOS">Caprichos</option>
-                <option value="COMIDAS FUERA">Comidas fuera</option>
-                <option value="CACHARROS">Cacharros</option>
-                <option value="OCIO">Ocio</option>
-                <option value="TRANSPORTE">Transporte</option>
-                <option value="SANIDAD">Sanidad</option>
-                <option value="ROPA">Ropa</option>
-                <option value="VIAJES">Viajes</option>
-                <option value="REGALOS">Regalos</option>
-                <option value="OTROS">Otros</option>
-              </optgroup>
-            </select>
-
-            <label for="concepto">Concepto:</label>
-            <input id="concepto" type="text" v-model="concepto" required placeholder="Ej: Café con leche" />
-
-            <label for="cantidad">Cantidad:</label>
-            <input id="cantidad" type="number" v-model="cantidad" required placeholder="0.00€" step="0.01" />
-
-            <div class="button-row">
-              <button type="button" class="reset-btn" @click="resetToken">↺</button>
-              <button type="submit">{{ loading ? 'Enviando...' : 'Enviar' }}</button>
-            </div>
-          </form>
-        </fieldset>
-
-        <Transition name="fade">
-          <p v-if="result && showResult" class="result"> 
-            <span v-if="resultOk">
-                {{ result }} 
-                <br>
-                {{ resultCantidad + "€ '" + resultConcepto + "'"}}
-                <br> 
-                {{ resultMes + ": " + resultTipoGasto }}
-            </span>
-            <span v-else>
-                {{ result }}
-            </span>
-          </p>
-
-        </Transition>
-
+    <section v-if="showAjustes" class="ajustes">
+      <label for="token">Token de acceso</label>
+      <div class="ajustes-row">
+        <input id="token" type="password" v-model="tokenInput" placeholder="Pega aquí tu token" autocomplete="off" />
+        <button type="button" class="btn-sec" @click="guardarToken">Guardar</button>
       </div>
-    </div>
+      <p v-if="!token" class="hint">Necesitas un token para poder guardar movimientos.</p>
+    </section>
+
+    <form :class="{ enviando: loading }" @submit.prevent="handleSubmit">
+      <fieldset :disabled="loading">
+        <!-- Orden pensado para el pulgar: lo menos usado arriba, lo principal en la barra inferior -->
+        <div class="seg" role="radiogroup" aria-label="Tipo de movimiento">
+          <button
+            v-for="t in tipos"
+            :key="t.id"
+            type="button"
+            role="radio"
+            :aria-checked="tipo === t.id"
+            :class="{ on: tipo === t.id }"
+            @click="tipo = t.id"
+          >{{ t.label }}</button>
+        </div>
+
+        <div v-if="tipo === 'gasto'" class="categorias" :style="{ '--filas': filasCategorias }">
+          <div class="section-label">Categoría</div>
+          <div class="grid">
+            <button
+              v-for="{ cat, inicioFila } in celdas"
+              :key="cat?.value ?? 'mas'"
+              type="button"
+              class="cat"
+              :class="{ on: cat?.value === categoria, 'inicio-fila': inicioFila }"
+              @click="cat ? elegirCategoria(cat.value) : (verTodas = true)"
+            >
+              <AppIcon :name="cat?.icon ?? 'more'" class="cat-icon" />
+              <span class="cat-label">{{ cat?.label ?? 'Más' }}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="section-label" :class="{ 'bloque-inferior': tipo !== 'gasto' }">Fecha</div>
+        <div class="chips">
+          <button type="button" class="chip" :class="{ on: modoFecha === 'hoy' }" @click="modoFecha = 'hoy'">Hoy</button>
+          <button type="button" class="chip" :class="{ on: modoFecha === 'ayer' }" @click="modoFecha = 'ayer'">Ayer</button>
+          <button type="button" class="chip" :class="{ on: modoFecha === 'otra' }" @click="modoFecha = 'otra'"><AppIcon name="calendar" />Otra</button>
+          <input v-if="modoFecha === 'otra'" v-model="fechaOtra" type="date" class="date-input" aria-label="Fecha" required />
+        </div>
+
+        <label for="concepto" class="section-label">Concepto</label>
+        <input id="concepto" v-model="concepto" type="text" class="text-input" required placeholder="Café con leche" />
+
+        <div class="dock">
+          <label class="amount">
+            <input
+              id="cantidad"
+              v-model="cantidadTexto"
+              type="text"
+              inputmode="decimal"
+              placeholder="0,00"
+              aria-label="Cantidad"
+              autocomplete="off"
+              required
+            />
+            <span class="eur">€</span>
+          </label>
+
+          <button type="submit" class="submit">{{ textoBoton }}</button>
+        </div>
+      </fieldset>
+    </form>
+
+    <dialog ref="dialogo" class="confirmar" aria-labelledby="confirmar-titulo" @close="pendiente = null">
+      <h3 id="confirmar-titulo">¿Guardar {{ tipo === 'gasto' ? 'este gasto' : tipo === 'ingreso' ? 'este ingreso' : 'esta inversión' }}?</h3>
+      <span class="result-amount">{{ cantidadGuardada }} €</span>
+      <span class="result-concept">{{ resultConcepto }}</span>
+      <span class="result-tags">
+        <span class="tag">
+          <AppIcon v-if="categoriaGuardada" :name="categoriaGuardada.icon" />
+          {{ categoriaGuardada?.label ?? tipoLabel }}
+        </span>
+        <span class="tag"><AppIcon name="calendar" />{{ resultFecha }}</span>
+      </span>
+      <div class="confirmar-botones">
+        <button type="button" class="btn-cancelar" @click="dialogo?.close()">Cerrar</button>
+        <button type="button" class="submit" @click="confirmarEnvio">Enviar</button>
+      </div>
+    </dialog>
+
+    <Transition name="aviso">
+      <div v-if="showResult" class="result" :class="resultOk ? 'ok' : 'err'" :role="resultOk ? 'status' : 'alert'">
+        <span class="result-icon"><AppIcon :name="resultOk ? 'check' : 'alert'" /></span>
+        <div class="result-body">
+          <span class="result-title">{{ resultOk ? result : 'No se ha podido guardar' }}</span>
+          <span v-if="!resultOk" class="result-reason">{{ result }}</span>
+          <span v-if="resultConDatos" class="result-amount">{{ cantidadGuardada }} €</span>
+          <span v-if="resultConDatos" class="result-concept">{{ resultConcepto }}</span>
+          <span v-if="resultConDatos" class="result-tags">
+            <span class="tag">
+              <AppIcon v-if="categoriaGuardada" :name="categoriaGuardada.icon" />
+              {{ categoriaGuardada?.label ?? resultTipoGasto }}
+            </span>
+            <span class="tag"><AppIcon name="calendar" />{{ resultFecha }}</span>
+          </span>
+        </div>
+        <button type="button" class="result-close" aria-label="Cerrar" @click="cerrarResultado"><AppIcon name="close" /></button>
+      </div>
+    </Transition>
   </div>
 </template>
 
 <style scoped>
-.wrapper {
-  display: flex;
-  place-items: center;
-  min-height: 100vh;
-  background-color: #ffffff;
-  min-width: 300px;
-  max-width: 480px;
-  transition: all 0.3s ease;
-  justify-content: center;
-}
-
-.wrapper2 {
+.app {
+  --brand: #107490;
+  --brand-dark: #095266;
+  --brand-soft: #e6f1f4;
+  --ink: #1a2744;
+  --muted: #5e6b7a;
+  --line: #d0d5dd;
   width: 100%;
-  background-color: #ffffff;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-h3 {
-  margin: 0px;
-}
-
-form {
+  max-width: 480px;
+  min-width: 300px;
+  margin: 0 auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) 16px 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  box-sizing: border-box;
+  text-align: left;
+  color: var(--ink);
+  background: #ffffff;
 }
 
-.row {
+.top {
   display: flex;
-  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0 0;
 }
 
-.col {
-  flex: 1 1 0;
+/* El formulario ocupa todo el alto: tipo arriba, el resto hacia abajo */
+form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.section-label.bloque-inferior {
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+/* Las categorías crecen para aprovechar el hueco, hasta un máximo por fila */
+.categorias {
+  margin-top: auto;
+  flex: 1 0 auto;
+  max-height: calc(var(--filas) * 92px + 40px);
+  display: flex;
+  flex-direction: column;
+}
+
+.top h2 {
+  margin: 0;
+  color: var(--brand);
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+}
+
+.icon-btn {
+  color: var(--brand);
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 11px;
+  margin-right: -11px;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+/* Solo sirve para deshabilitar los campos al enviar; un fieldset no estira bien su contenido */
+fieldset {
+  display: contents;
+}
+
+form.enviando {
+  opacity: 0.6;
+}
+
+/* Ajustes */
+.ajustes {
+  background: #f4f6f8;
+  border-radius: 10px;
+  padding: 12px;
+  margin: 8px 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  min-width: 0;
+  font-size: 0.85rem;
 }
 
-.col select {
-  font-size: 0.8rem;
-  padding: 8px 10px;
-}
-
-.top-header {
-  background-color: #ffffff;
-  padding: 20px 24px;
-  margin: 0;
-}
-
-.top-header h2 {
-  color: #107490;
-  margin: 0;
-  font-size: 1.6rem;
-  font-weight: 600;
-}
-
-.form-container {
-  padding: 32px 24px;
-  margin: 0 auto;
-}
-
-.fieldset-reset {
-  border: none;
-  margin: 0;
-  padding: 0;
-}
-
-.fieldset-reset:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-label {
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: #1a2744;
-}
-
-select,
-input[type='text'],
-input[type='number'] {
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid #d0d5dd;
-  border-radius: 6px;
-  font-size: 0.95rem;
-  background-color: #ffffff;
-  color: #1a2744;
-  box-sizing: border-box;
-  transition: border-color 0.2s;
-}
-
-select:focus,
-input:focus {
-  outline: none;
-  border-color: #1a2744;
-}
-
-.button-row {
+.ajustes-row {
   display: flex;
-  gap: 10px;
+  gap: 8px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* Barra inferior: cantidad y guardar, siempre al alcance del pulgar */
+.dock {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px; /* separa la cantidad de guardar, para no pulsar el botón sin querer */
+  margin: 14px -16px 0;
+  padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
+  background: #ffffff;
+  border-top: 1px solid #e3e6eb;
+}
+
+/* Selector de tipo */
+.seg {
+  display: flex;
+  background: #f0f2f5;
+  border-radius: 12px;
+  padding: 3px;
   margin-top: 8px;
 }
 
-.reset-btn {
+.seg button {
   flex: 1;
-  padding: 12px;
-  background-color: #d0d5dd;
-  color: #1a2744;
   border: none;
-  border-radius: 6px;
-  font-size: 1.2rem;
+  background: transparent;
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 0.95rem;
+  color: var(--muted);
   cursor: pointer;
-  transition: background-color 0.2s;
-  outline: none;
 }
 
-.reset-btn:hover {
-  background-color: #b0b7c3;
+.seg button.on {
+  background: #ffffff;
+  color: var(--brand);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
-button[type='submit'] {
-  margin-top: 0;
-  flex: 4;
-  padding: 12px;
-  background-color: #107490;
-  color: #ffffff;
+/* Cantidad */
+.amount {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  cursor: text;
+}
+
+.amount input {
+  width: 6ch;
+  height: 52px; /* fija, para que el formulario no se mueva al escribir */
+  box-sizing: border-box;
+  max-width: 85%;
   border: none;
-  border-radius: 6px;
+  border-bottom: 2px solid transparent;
+  text-align: right;
+  font-size: 2.4rem;
+  line-height: 1.2;
+  font-weight: 600;
+  color: var(--ink);
+  background: transparent;
+  padding: 0;
+  font-family: inherit;
+}
+
+/* El campo crece con el número y así queda centrado */
+@supports (field-sizing: content) {
+  .amount input {
+    field-sizing: content;
+    width: auto;
+    min-width: 2ch;
+  }
+}
+
+.amount input:focus {
+  outline: none;
+  border-bottom-color: var(--brand);
+}
+
+.eur {
+  font-size: 1.4rem;
+  color: #878787;
+}
+
+/* Secciones */
+.section-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted);
+  margin: 14px 0 6px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.chip.on {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: #0b5468;
+  font-weight: 600;
+}
+
+.date-input,
+.text-input,
+.ajustes input {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 9px 12px;
+  font-size: 16px; /* por debajo de 16px, iOS hace zoom al enfocar */
+  color: var(--ink);
+  background: #ffffff;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.ajustes input {
+  flex: 1;
+  min-width: 0;
+}
+
+.text-input {
+  width: 100%;
+  scroll-margin-bottom: 220px; /* que la barra inferior no lo tape al enfocarlo */
+}
+
+.date-input:focus,
+.text-input:focus,
+.ajustes input:focus {
+  outline: none;
+  border-color: var(--brand);
+}
+
+/* Categorías */
+.grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(57px, 1fr);
+  gap: 6px;
+}
+
+.cat {
+  border: 1px solid #e3e6eb;
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 6px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.cat-icon {
+  font-size: 1.5rem;
+  color: var(--brand);
+}
+
+.cat-label {
+  font-size: 0.7rem;
+  line-height: 1.2;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.cat.inicio-fila {
+  grid-column-start: 1;
+}
+
+.cat.on {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+}
+
+.cat.on .cat-icon {
+  color: #ffffff;
+}
+
+/* Botones */
+.submit {
+  border: none;
+  border-radius: 12px;
+  min-height: 52px;
+  padding: 0 14px;
+  background: var(--brand);
+  color: #ffffff;
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s;
 }
 
-button[type='submit']:hover {
-  background-color: #095266;
+.submit:hover {
+  background: var(--brand-dark);
 }
 
+.btn-sec {
+  border: none;
+  border-radius: 8px;
+  padding: 0 14px;
+  background: var(--brand);
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Confirmación: cerca del pulgar, pero por encima del botón de guardar,
+   para que un doble toque no confirme sin querer */
+.confirmar {
+  width: min(448px, calc(100% - 32px));
+  box-sizing: border-box;
+  margin: auto auto calc(84px + env(safe-area-inset-bottom));
+  padding: 20px;
+  border: none;
+  border-radius: 20px;
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: 0 12px 32px rgba(26, 39, 68, 0.3);
+}
+
+.confirmar[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.confirmar::backdrop {
+  background: rgba(26, 39, 68, 0.45);
+}
+
+.confirmar h3 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--brand);
+}
+
+.confirmar .tag {
+  background: var(--brand-soft);
+  color: #0b5468;
+}
+
+.confirmar-botones {
+  display: flex;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.confirmar-botones button {
+  flex: 1;
+}
+
+.btn-cancelar {
+  min-height: 52px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Resultado: aviso flotante arriba, para no mover los controles ni taparlos */
 .result {
-  margin: 16px auto 0 auto;
-  padding: 12px;
-  background-color: #f4f6f8;
-  border-radius: 6px;
-  color: #1a2744;
-  font-size: 0.9rem;
-  max-width: 220px;
-  overflow: hidden;
+  position: fixed;
+  top: calc(8px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  width: min(448px, calc(100% - 32px));
+  box-sizing: border-box;
+  /* Verde; .err cambia los mismos tonos a rojo */
+  --tono: #2e7d32;
+  --tono-fondo: rgba(190, 233, 193, 0.55);
+  --tono-borde: #5fae64;
+  --tono-texto: #0f3d14;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  color: var(--tono-texto);
+  background: var(--tono-fondo);
+  /* Deja entrever lo de detrás; el desenfoque justo para que el texto se lea */
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  border: 1.5px solid var(--tono-borde);
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(26, 39, 68, 0.2);
 }
 
-.fade-enter-active {
-  transition: opacity 0.3s ease, max-height 0.3s ease, padding 0.3s ease, margin 0.3s ease;
+.result.err {
+  --tono: #b3261e;
+  --tono-fondo: rgba(252, 198, 194, 0.55);
+  --tono-borde: #dc7a73;
+  --tono-texto: #5c110c;
 }
 
-.fade-leave-active {
-  transition: opacity 0.4s ease, max-height 0.5s ease, padding 0.5s ease, margin 0.5s ease;
+.result-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--tono);
+  color: #ffffff;
+  font-size: 1.6rem;
 }
 
-.fade-enter-from,
-.fade-leave-to {
+.result-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.result-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.result-reason {
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.result-amount {
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.result-concept {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.result-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.result-close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  margin: -8px -8px 0 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.aviso-enter-active,
+.aviso-leave-active {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.aviso-enter-from,
+.aviso-leave-to {
   opacity: 0;
-  max-height: 0;
-  padding: 0 12px;
-  margin: 0 auto;
+  transform: translate(-50%, -16px);
 }
 
-.fade-enter-to,
-.fade-leave-from {
-  max-height: 200px;
-  padding: 12px;
-  margin: 16px auto 0 auto;
+@media (prefers-reduced-motion: reduce) {
+  .aviso-enter-active,
+  .aviso-leave-active {
+    transition: none;
+  }
+}
+
+/* En pantallas grandes no hace falta pegar el formulario abajo */
+@media (min-width: 600px) {
+  .app {
+    min-height: 0;
+  }
 }
 </style>
