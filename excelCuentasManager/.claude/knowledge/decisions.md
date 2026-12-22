@@ -2,6 +2,11 @@
 
 Registro breve de decisiones tomadas y su motivo, para no volver a debatirlas. La más reciente va arriba. Formato: fecha · decisión · motivo · alternativas descartadas.
 
+## 2026-12-22 · Vista anual con gráfico propio
+- **Decisión**: tercera vista "Año" en Registros. Las cifras del año ocupan el sitio de las tarjetas del mes, con su mismo tamaño. Gráfico de 12 columnas con botones y CSS, solo gasto, a escala del mes con más gasto. Los meses futuros no cuentan en ninguna cifra; un mes sin movimientos se distingue de uno con 0 €. Importes abreviados y sin "€" en las barras. Las flechas cambian de año conservando el mes. Al tocar una barra, el filtro vuelve a "Todos". En la vista Año el botón flotante es "Año actual" y solo depende del año. El gráfico no lleva `data-no-deslizar`.
+- **Motivo**: a 360 px cada mes tiene unos 26 px; que el selector de vista no se mueva al cambiar de vista; quien viene del año quiere ver el mes entero y un filtro antiguo, invisible desde el gráfico, confunde; un toque no cambia de pantalla y así se puede seguir deslizando sobre el gráfico.
+- **Descartado**: librería de gráficos; SVG; barras horizontales (no caben en 667 px de alto); ingresos como segunda serie; conservar el filtro al tocar una barra.
+
 ## 2026-12-22 · Importes con punto de miles siempre, con formato propio
 - **Decisión**: los importes se formatean en [formato.ts](../../src/formato.ts) ("1.450,00 €"), no con `Intl.NumberFormat('es-ES')`.
 - **Motivo**: en español, `Intl` solo separa los miles a partir de 5 cifras ("1450,00 €"), y en una lista de importes se lee peor. `useGrouping: 'always'` lo arreglaría, pero no está en los tipos ES2020 del proyecto ni en navegadores algo antiguos.

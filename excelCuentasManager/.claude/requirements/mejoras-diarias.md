@@ -356,6 +356,17 @@ Medio.
 4. [P] **Meses sin datos**: no se dibuja la barra y se marca "sin datos" (distinto de 0). Propuesta: sí.
 5. [P] **Mes atípico**: ¿escala fija o relativa al máximo? Propuesta: relativa al máximo del año.
 
+### Decisiones para implementar (2026-12-22)
+El usuario pidió implementarla sin estar presente; se aplican todas las propuestas por defecto y se concreta lo siguiente:
+- Gráfico propio (SVG o CSS), sin librerías. Solo gasto. Escala relativa al mes con más gasto del año.
+- Al tocar una barra se va a Movimientos de ese mes y se queda ahí.
+- Meses futuros: sin barra ni importe. Mes pasado o en curso **sin ningún movimiento** (de ningún tipo): sin barra y "—" ("sin datos"). Mes con movimientos pero sin gastos: barra a 0 y "0 €". El mes en curso se marca (color de marca); el resto, tono más claro.
+- Importe bajo/encima de cada barra en formato corto para que quepa (p. ej. "1,2k" o sin decimales) y el detalle completo al tocar o en la lista de abajo; decidirlo en el plan con el ancho de 360 px.
+- Encima de la gráfica, cifras del año como en la maqueta que vio el usuario: gastado en el año, media mensual (de los meses con datos hasta el actual), ahorrado en el año (ingresos − gastos, la inversión cuenta como ahorro) y mes más caro. Sin comparación por mes en esta versión.
+- En la vista Año el selector inferior muestra solo el año y las flechas cambian de año (sin tocar el mes). El botón flotante solo aparece si se ve otro año y dice "Año actual" (vuelve al mes y año de hoy); en Movimientos y Desglose sigue como "Mes actual". Tocar una barra deja el filtro en "Todos".
+- Las tarjetas del mes, la línea de balance y el filtro no se muestran en la vista Año (son del mes); el selector de vista sí.
+- Sin peticiones nuevas: usa los movimientos del año ya cargados (y su copia sin conexión).
+
 ---
 
 ## Dependencias entre mejoras
@@ -454,16 +465,16 @@ Solo estas dos bloquean de verdad; el resto tienen propuesta por defecto:
 - [ ] Actualizar `features.md` (ya no dice "No hay cola offline") y `decisions.md`
 
 ### 7. Vista anual
-- [ ] Decidir librería o propia (propuesta: SVG/CSS propio)
-- [ ] Decidir si se incluyen ingresos y ahorro en la gráfica (propuesta: solo gasto)
-- [ ] Añadir la tercera pestaña "Año" en el selector de vista
-- [ ] Adaptar el selector de mes para que en la vista Año muestre solo el año
-- [ ] Dibujar las 12 barras con el gasto de cada mes, con su importe
-- [ ] Marcar el mes en curso y distinguir meses sin datos de 0
-- [ ] Tocar una barra y abrir Movimientos en ese mes
-- [ ] Marcar `data-no-deslizar` en la gráfica si el gesto interfiere
+- [x] Decidir librería o propia: propia, con botones y CSS
+- [x] Decidir si se incluyen ingresos y ahorro en la gráfica: solo gasto (el ahorro del año va en las cifras de arriba)
+- [x] Añadir la tercera pestaña "Año" en el selector de vista
+- [x] Adaptar el selector de mes para que en la vista Año muestre solo el año
+- [x] Dibujar las 12 barras con el gasto de cada mes, con su importe
+- [x] Marcar el mes en curso y distinguir meses sin datos de 0
+- [x] Tocar una barra y abrir Movimientos en ese mes
+- [x] Marcar `data-no-deslizar` en la gráfica si el gesto interfiere: no hace falta, un toque no cambia de pantalla
 - [ ] Probar con dedo en el OnePlus 10 Pro y sin conexión
-- [ ] Actualizar `features.md`
+- [x] Actualizar `features.md`
 
 ### Transversal
 - [ ] Cerrar o coordinar [gastos-frecuentes.md](gastos-frecuentes.md) antes de tocar el formulario de Nuevo (mejoras 1 y 6)

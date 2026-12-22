@@ -7,8 +7,11 @@ import { FILTRO_GASTOS, infoTipo, type Clase } from '../categorias'
 import { MESES } from '../config'
 import { sumar, type Movimiento, type MovimientoVista, type ResumenCategoria } from '../registros'
 
-/** Pestaña visible bajo las tarjetas. */
-export type Vista = 'movimientos' | 'desglose'
+/**
+ * Pestaña visible en Registros. "movimientos" y "desglose" son del mes; "anio" es el año entero
+ * (sus cifras salen de useResumenAnio.ts).
+ */
+export type Vista = 'movimientos' | 'desglose' | 'anio'
 
 /**
  * Resumen, filtro y desglose del mes. La vista y el filtro se mantienen al cambiar de mes.

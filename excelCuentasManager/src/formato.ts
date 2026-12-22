@@ -25,3 +25,20 @@ export function importe(n: number): string {
 export function euros(n: number): string {
   return `${importe(n)}\u00a0€`
 }
+
+/**
+ * Importe abreviado y sin céntimos para las barras del año, donde cada mes tiene unos 26 px:
+ * 312,40 → "312", 1450 → "1,5k", 12300 → "12k". Lo que redondea a 0 sale como "0 €".
+ */
+export function importeCorto(n: number): string {
+  const entero = Math.round(Math.abs(n))
+  if (entero === 0) return '0 €'
+  const signo = n < 0 ? '-' : ''
+  if (entero < 1000) return `${signo}${entero}`
+  // Con un decimal solo hasta "9,9k": a partir de ahí no cabe
+  const decimasDeMil = Math.round(entero / 100)
+  if (decimasDeMil < 100) return `${signo}${String(decimasDeMil / 10).replace('.', ',')}k`
+  const miles = Math.round(entero / 1000)
+  if (miles < 1000) return `${signo}${miles}k`
+  return `${signo}${String(Math.round(entero / 100000) / 10).replace('.', ',')}M`
+}

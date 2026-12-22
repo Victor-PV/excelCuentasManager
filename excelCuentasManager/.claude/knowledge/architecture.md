@@ -53,16 +53,19 @@ Cada archivo empieza con un comentario que explica para qué sirve.
 | Archivo | Papel |
 |---|---|
 | [src/components/RegistrosView.vue](../../src/components/RegistrosView.vue) | Une las piezas de la pantalla |
-| [src/components/registros/TarjetasResumen.vue](../../src/components/registros/TarjetasResumen.vue) | Gastos, Ingresos, Invertido |
+| [src/components/registros/TarjetasResumen.vue](../../src/components/registros/TarjetasResumen.vue) | Tarjetas del mes: Gastos, Ingresos, Invertido |
 | [src/components/registros/LineaBalance.vue](../../src/components/registros/LineaBalance.vue) | Línea de balance y % de ahorro |
-| [src/components/registros/SelectorVista.vue](../../src/components/registros/SelectorVista.vue) | Movimientos / Desglose |
+| [src/components/registros/SelectorVista.vue](../../src/components/registros/SelectorVista.vue) | Movimientos / Desglose / Año (lista `VISTAS`) |
 | [src/components/registros/FiltroTipos.vue](../../src/components/registros/FiltroTipos.vue) | Botón del filtro y resumen |
 | [src/components/registros/PanelFiltro.vue](../../src/components/registros/PanelFiltro.vue) | Desplegable del filtro |
 | [src/components/registros/ListaMovimientos.vue](../../src/components/registros/ListaMovimientos.vue) | Lista por días |
 | [src/components/registros/DesgloseGastos.vue](../../src/components/registros/DesgloseGastos.vue) | Gastos por categoría |
-| [src/components/registros/SelectorMes.vue](../../src/components/registros/SelectorMes.vue) | Selector de mes y botón "Mes actual" |
+| [src/components/registros/SelectorMes.vue](../../src/components/registros/SelectorMes.vue) | Selector de mes (de año en la vista Año) y botón "Mes actual" / "Año actual" |
+| [src/components/registros/CifrasAnio.vue](../../src/components/registros/CifrasAnio.vue) | Gastado, media, ahorrado y mes más caro del año |
+| [src/components/registros/GraficoAnual.vue](../../src/components/registros/GraficoAnual.vue) | Gráfico de gasto por mes; cada barra abre su mes |
 | [src/composables/useRegistros.ts](../../src/composables/useRegistros.ts) | Mes mostrado, descarga del año y del año anterior (para enero) |
 | [src/composables/useResumenMes.ts](../../src/composables/useResumenMes.ts) | Totales, balance, comparación, filtro y desglose |
+| [src/composables/useResumenAnio.ts](../../src/composables/useResumenAnio.ts) | Cifras de la vista Año |
 
 ### Común
 
@@ -71,9 +74,10 @@ Cada archivo empieza con un comentario que explica para qué sirve.
 | [src/config.ts](../../src/config.ts) | `ENDPOINT`, clave del token y abreviaturas de mes |
 | [src/catalogo.ts](../../src/catalogo.ts) | Catálogo: `GET first_load`, validación, copia, reserva y catálogo en uso (`catalogoActual`) |
 | [src/registros.ts](../../src/registros.ts) | Movimientos: `GET records`, validación, copia por año y suma de importes |
-| [src/formato.ts](../../src/formato.ts) | Formato de importes de toda la app: `importe()` ("1.450,00") y `euros()` ("1.450,00 €"). Propio y no `Intl` porque en español `Intl` no separa los miles con 4 cifras |
-| [src/calculos.ts](../../src/calculos.ts) | Funciones puras: balance, % de ahorro, variación y recorte hasta el mismo día |
+| [src/formato.ts](../../src/formato.ts) | Formato de importes de toda la app: `importe()` ("1.450,00") y `euros()` ("1.450,00 €") e `importeCorto()` ("1,5k", barras del año). Propio y no `Intl` porque en español `Intl` no separa los miles con 4 cifras |
+| [src/calculos.ts](../../src/calculos.ts) | Funciones puras: balance, % de ahorro, variación, recorte hasta el mismo día y resumen del año |
 | [src/estilos/tonos.css](../../src/estilos/tonos.css) | Verde, rojo y gris de las cifras de Registros |
+| [src/estilos/tarjetas-resumen.css](../../src/estilos/tarjetas-resumen.css) | Tarjetas de cifras del mes y del año (mismo tamaño) |
 | [src/categorias.ts](../../src/categorias.ts) | Nombre, icono y clase de cada `tipoGasto` |
 | [src/components/AvisoFallo.vue](../../src/components/AvisoFallo.vue) | Franja ámbar con "Reintentar" |
 | [src/components/AppIcon.vue](../../src/components/AppIcon.vue) / [src/icons.ts](../../src/icons.ts) | Iconos de línea |
@@ -110,6 +114,11 @@ Hoy todo está pensado para dos. Hay que tocar:
 2. [App.vue](../../src/App.vue): su `Transition` con `v-show`, `destinoDe` (a dónde lleva cada deslizamiento) y el cálculo de `transicion` en `cambiarPantalla`. El componente debe tener un único elemento raíz.
 3. [transicion-pantallas.css](../../src/estilos/transicion-pantallas.css): la animación depende del sentido (izquierda o derecha).
 4. [BarraNavegacion.vue](../../src/components/BarraNavegacion.vue): la pastilla mide la mitad y solo tiene dos posiciones.
+
+### Añadir una vista a Registros
+1. Añadir su identificador al tipo `Vista` ([useResumenMes.ts](../../src/composables/useResumenMes.ts)) y a la lista `VISTAS` de [SelectorVista.vue](../../src/components/registros/SelectorVista.vue); la pastilla se ajusta sola.
+2. Pintarla en [RegistrosView.vue](../../src/components/RegistrosView.vue) con su propio `v-else-if`.
+3. Si no es una vista del mes, revisar ahí las condiciones `vista === 'anio'` (tarjetas, flechas, selector y botón de abajo).
 
 ### Cambiar colores
 Variables `--brand`, `--ink`… en `:root` de [style.css](../../src/style.css). Hay tonos escritos a mano (grises `#f0f2f5` y `#e3e6eb`, verde y rojo de la tarjeta de resultado, ámbar de [AvisoFallo.vue](../../src/components/AvisoFallo.vue)): buscarlos en `src/`.

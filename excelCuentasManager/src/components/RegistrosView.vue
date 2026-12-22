@@ -1,17 +1,23 @@
 <script setup lang="ts">
 // Pantalla "Registros": consulta (solo lectura) de los movimientos guardados. Este componente
-// solo une las piezas: los datos vienen de composables/useRegistros.ts, los cálculos del mes de
-// composables/useResumenMes.ts y cada bloque está en components/registros/.
+// une las piezas: los datos vienen de composables/useRegistros.ts, los cálculos del mes de
+// composables/useResumenMes.ts, los del año de composables/useResumenAnio.ts y cada bloque está
+// en components/registros/. También coordina la vista (useResumenMes) con el mes mostrado
+// (useRegistros), que no se conocen entre sí.
+import { computed } from 'vue'
 import AppIcon from './AppIcon.vue'
 import AvisoFallo from './AvisoFallo.vue'
+import CifrasAnio from './registros/CifrasAnio.vue'
 import DesgloseGastos from './registros/DesgloseGastos.vue'
 import FiltroTipos from './registros/FiltroTipos.vue'
+import GraficoAnual from './registros/GraficoAnual.vue'
 import LineaBalance from './registros/LineaBalance.vue'
 import ListaMovimientos from './registros/ListaMovimientos.vue'
 import SelectorMes from './registros/SelectorMes.vue'
 import SelectorVista from './registros/SelectorVista.vue'
 import TarjetasResumen from './registros/TarjetasResumen.vue'
 import { useRegistros } from '../composables/useRegistros'
+import { useResumenAnio } from '../composables/useResumenAnio'
 import { useResumenMes } from '../composables/useResumenMes'
 
 const props = defineProps<{
@@ -23,11 +29,32 @@ const emit = defineEmits<{
   ajustes: []
 }>()
 
-const { anio, mes, hayToken, movimientos, cargando, aviso, descargar, mover, enMesActual, irAMesActual, anterior, anteriorPendiente } =
+const { anio, mes, hayToken, movimientos, cargando, aviso, descargar, mover, moverAnio, verMes, enMesActual, irAMesActual, anterior, anteriorPendiente } =
   useRegistros(() => props.activa)
 
 const { tarjetas, balance, ahorro, totalGastos, vista, seleccion, filtrarPor, filtrados, sumaFiltrada, otrasOpciones, categoriasDelMes } =
   useResumenMes(movimientos, mes, anio, anterior, anteriorPendiente)
+
+const resumenAnio = useResumenAnio(movimientos, anio)
+
+// Para el botón flotante: en la vista Año el mes da igual, solo cuenta el año
+const enPeriodoActual = computed(() =>
+  vista.value === 'anio' ? anio.value === new Date().getFullYear() : enMesActual.value
+)
+
+// Las flechas de abajo cambian de año en la vista Año y de mes en las demás
+function avanzar(paso: number) {
+  if (vista.value === 'anio') moverAnio(paso)
+  else mover(paso)
+}
+
+// Al tocar una barra del gráfico: ese mes entero (sin filtro), en Movimientos y desde arriba
+function abrirMes(numero: number) {
+  verMes(numero)
+  seleccion.value = []
+  vista.value = 'movimientos'
+  window.scrollTo(0, 0)
+}
 </script>
 
 <template>
@@ -47,9 +74,13 @@ const { tarjetas, balance, ahorro, totalGastos, vista, seleccion, filtrarPor, fi
     <template v-else>
       <AvisoFallo v-if="aviso" :mensaje="aviso" :cargando="cargando" @reintentar="descargar" />
 
-      <TarjetasResumen :tarjetas="tarjetas" :sin-datos="movimientos === null" @elegir="filtrarPor" />
+      <CifrasAnio v-if="vista === 'anio'" :resumen="resumenAnio" :anio="anio" :sin-datos="movimientos === null" />
 
-      <LineaBalance v-if="movimientos !== null" :balance="balance" :ahorro="ahorro" />
+      <template v-else>
+        <TarjetasResumen :tarjetas="tarjetas" :sin-datos="movimientos === null" @elegir="filtrarPor" />
+
+        <LineaBalance v-if="movimientos !== null" :balance="balance" :ahorro="ahorro" />
+      </template>
 
       <SelectorVista v-model="vista" />
 
@@ -66,10 +97,19 @@ const { tarjetas, balance, ahorro, totalGastos, vista, seleccion, filtrarPor, fi
         <ListaMovimientos :movimientos="filtrados" :anio="anio" :mes="mes" />
       </template>
 
-      <DesgloseGastos v-else :categorias="categoriasDelMes" :total="totalGastos" @elegir="filtrarPor" />
+      <DesgloseGastos v-else-if="vista === 'desglose'" :categorias="categoriasDelMes" :total="totalGastos" @elegir="filtrarPor" />
+
+      <GraficoAnual v-else-if="vista === 'anio'" :meses="resumenAnio.meses" :anio="anio" @elegir="abrirMes" />
 
       <!-- Abajo, fijo sobre la barra de pantallas: al alcance del pulgar -->
-      <SelectorMes :anio="anio" :mes="mes" :en-mes-actual="enMesActual" @mover="mover" @mes-actual="irAMesActual" />
+      <SelectorMes
+        :anio="anio"
+        :mes="mes"
+        :en-mes-actual="enPeriodoActual"
+        :solo-anio="vista === 'anio'"
+        @mover="avanzar"
+        @mes-actual="irAMesActual"
+      />
     </template>
   </main>
 </template>

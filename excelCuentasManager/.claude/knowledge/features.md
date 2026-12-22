@@ -46,12 +46,13 @@ Los importes se ven siempre con punto de miles y dos decimales ("1.450,00 €"),
 
 Solo lectura. De arriba abajo:
 
-1. **Título** con botón de actualizar. El **selector de mes** (‹ Mes Año ›) va abajo, fijo justo encima de la barra Nuevo/Registros, para usarlo con el pulgar. Al entrar se sitúa en el mes actual; las flechas cambian de año sin límite. Si se está en otro mes, aparece un botón flotante "Mes actual" abajo a la derecha, sobre el selector, que vuelve al mes de hoy (y pide ese año si había cambiado).
-2. **Tres tarjetas** del mes: Gastos, Ingresos e Invertido. Al tocar una, se ve su lista filtrada. Bajo cada importe, la comparación con el mes anterior (ver "Comparación con el mes anterior").
+1. **Título** con botón de actualizar. El **selector de mes** (‹ Mes Año ›) va abajo, fijo justo encima de la barra Nuevo/Registros, para usarlo con el pulgar. Al entrar se sitúa en el mes actual; las flechas cambian de año sin límite. En la vista Año el selector muestra solo el año y las flechas cambian de año (se conserva el mes). Si se está en otro mes, aparece un botón flotante "Mes actual" abajo a la derecha, sobre el selector, que vuelve al mes de hoy (y pide ese año si había cambiado). En la vista Año el botón se llama "Año actual" y solo aparece si el año mostrado no es el de hoy; hace lo mismo.
+2. **Tres tarjetas** del mes (en Movimientos y Desglose): Gastos, Ingresos e Invertido. Al tocar una, se ve su lista filtrada. Bajo cada importe, la comparación con el mes anterior (ver "Comparación con el mes anterior").
    - Debajo, **una línea de balance** (no se toca), visible en Movimientos y Desglose: "Balance +380,00 €" (ingresos − gastos − inversión) y "Ahorras el 38 %" ((ingresos − gastos) / ingresos: la inversión cuenta como ahorro). Sin ingresos: "sin ingresos este mes". Cifras en verde, o en rojo si son negativas. El filtro no la cambia.
-3. **Selector** Movimientos / Desglose.
+3. **Selector** Movimientos / Desglose / Año.
 4. **Movimientos**: lista por días, lo más reciente arriba, con el total de gastos de cada día y un grupo "Sin día" al final. Encima, un filtro de selección múltiple (Todos, Ingresos, Inversión y categorías de gasto del mes) con el número de movimientos y, solo si el filtro es de un único tipo, su suma. El filtro se mantiene al cambiar de mes y no se recuerda al reabrir la app.
 5. **Desglose**: gastos por categoría, de mayor a menor, con importe, porcentaje, barra y un chip con la variación frente al mes anterior. Tocar una categoría la deja como único filtro en Movimientos.
+6. **Año**: ver "Vista Año".
 
 Un `tipoGasto` que no esté en el catálogo se muestra tal cual, con icono genérico, y cuenta como gasto.
 
@@ -63,6 +64,14 @@ Datos: se pide el año entero; cambiar de mes dentro del año no hace peticiones
 - **Mes en curso**: se compara del día 1 a hoy en los dos meses. **Meses cerrados**: mes completo. **Meses futuros**: no se compara. Los movimientos sin día cuentan siempre, en los dos meses.
 - Si el mes anterior no tiene ningún movimiento, la tarjeta dice "sin datos de noviembre". Si tiene movimientos pero esa tarjeta sumaba 0 (p. ej. no se invirtió), dice "nuevo vs nov" si ahora hay algo, y nada si también es 0. En el desglose, una categoría sin gasto el mes anterior dice "nuevo"; si el mes anterior no tiene ningún gasto, no hay chips.
 - **Enero** compara con diciembre del año anterior: lo descargado en la sesión; si no, la copia guardada, que además se refresca; si no hay nada, se pide ese año entero en segundo plano (como mucho una vez por año en cada entrada a la pantalla). Si falla o la pestaña no existe, "sin datos de diciembre 2025" y sin aviso.
+
+### Vista Año
+
+- En lugar de las tarjetas del mes y la línea de balance: **Gastado** en el año, **Media al mes** (de los meses con algún movimiento, hasta el actual), **Ahorrado** (ingresos − gastos; la inversión cuenta como ahorro) y **Mes más caro**.
+- Gráfico con el gasto de ENE a DIC, a escala del mes con más gasto. Importes abreviados ("312", "1,5k"). El mes en curso va en el color de marca.
+- Mes sin ningún movimiento: "—" y sin barra. Mes con movimientos pero sin gastos: "0 €". Meses futuros: vacíos, no se pueden tocar y no cuentan en las cifras.
+- Tocar un mes abre sus Movimientos con el filtro en "Todos".
+- No hace peticiones propias: usa el año ya cargado, también sin conexión.
 
 ## Catálogo de tipos y categorías
 
