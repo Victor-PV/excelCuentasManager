@@ -1,10 +1,12 @@
 <script setup lang="ts">
-// Las tres tarjetas del mes (Gastos, Ingresos, Invertido). Al tocar una se filtra la lista.
-import { euros } from '../../registros'
+// Las tres tarjetas del mes (Gastos, Ingresos, Invertido), con su comparación con el mes
+// anterior. Al tocar una se filtra la lista.
+import type { Comparacion } from '../../calculos'
+import { euros } from '../../formato'
 
 defineProps<{
   /** Una por tarjeta; "filtro" es el valor que se emite al tocarla. */
-  tarjetas: { label: string; filtro: string; total: number }[]
+  tarjetas: { label: string; filtro: string; total: number; comparacion: Comparacion | null }[]
   /** true si no hay datos del año: se muestra "—" y no se puede tocar. */
   sinDatos: boolean
 }>()
@@ -26,41 +28,13 @@ const emit = defineEmits<{
     >
       <span class="tarjeta-label">{{ t.label }}</span>
       <span class="tarjeta-total">{{ sinDatos ? '—' : euros(t.total) }}</span>
+      <span v-if="!sinDatos && t.comparacion" class="tarjeta-cambio" :class="t.comparacion.tono">{{ t.comparacion.texto }}</span>
     </button>
   </div>
 </template>
 
 <style scoped src="../../estilos/registros.css"></style>
 
-<style scoped>
-.tarjetas {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  margin-top: 8px;
-}
+<style scoped src="../../estilos/tonos.css"></style>
 
-.tarjeta {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 64px;
-  padding: 6px 2px;
-  border: 1px solid #e3e6eb;
-  border-radius: 12px;
-  background: #ffffff;
-}
-
-.tarjeta-label {
-  font-size: 0.75rem;
-  color: var(--muted);
-}
-
-.tarjeta-total {
-  max-width: 100%;
-  font-size: 1rem;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-</style>
+<style scoped src="../../estilos/tarjetas-resumen.css"></style>

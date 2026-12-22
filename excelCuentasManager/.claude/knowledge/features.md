@@ -4,9 +4,9 @@ Verificado: 2026-12-22 · Código: [src/components/MainForm.vue](../../src/compo
 
 ## Pantallas
 
-Un selector fijo en la parte inferior cambia entre las dos pantallas. Lo escrito en el formulario se conserva al cambiar.
+Una barra fija en la parte inferior cambia entre las tres pantallas, en este orden: **Nuevo · Registros · Pendientes**. Lo escrito en el formulario se conserva al cambiar. La pestaña Pendientes lleva un número rojo con los movimientos sin guardar (pendientes y no guardados) cuando hay alguno ("99+" a partir de 100).
 
-También se cambia deslizando en horizontal (dedo o arrastre con el ratón, en [useDeslizar.ts](../../src/composables/useDeslizar.ts)): hacia la izquierda va a Registros y hacia la derecha a Nuevo, como si estuvieran una al lado de la otra.
+También se cambia deslizando en horizontal (dedo o arrastre con el ratón, en [useDeslizar.ts](../../src/composables/useDeslizar.ts)): hacia la izquierda va a la pantalla siguiente de la barra y hacia la derecha a la anterior, como si estuvieran una al lado de la otra.
 - Tras 10 px se decide la dirección: si va más en vertical, es scroll y no hay gesto.
 - Mientras se arrastra, la pantalla sigue al dedo; hacia un lado sin pantalla se mueve con resistencia (1/4).
 - Al soltar cambia si se ha arrastrado al menos un 30 % del ancho o si ha sido un gesto rápido (≥ 50 px en < 300 ms); si no, vuelve a su sitio.
@@ -15,6 +15,7 @@ También se cambia deslizando en horizontal (dedo o arrastre con el ratón, en [
 
 - **Nuevo** (por defecto): el formulario para registrar un movimiento.
 - **Registros**: consulta de los movimientos guardados (ver "Consultar movimientos").
+- **Pendientes**: lo que no consta que esté en la hoja (ver "Pantalla Pendientes").
 
 ## Registrar un movimiento (Nuevo)
 
@@ -31,28 +32,80 @@ Pensada para usarse con una mano. De arriba abajo:
    - **Cantidad** en euros. Acepta coma o punto decimal y se redondea a 2 decimales. Tiene que ser mayor que 0.
    - **Botón "Guardar gasto / ingreso / inversión"**.
 
-Al pulsar guardar se abre una ventana de **confirmación** con la cantidad, el concepto, la categoría (o el tipo) y la fecha. No se envía nada hasta pulsar "Enviar"; "Cerrar" vuelve al formulario sin perder lo escrito.
+Al pulsar guardar se abre una ventana de **confirmación** con la cantidad, el concepto, la categoría (o el tipo) y la fecha. No se envía nada hasta pulsar "Enviar"; "Cerrar" vuelve al formulario sin perder lo escrito. Se pide también sin conexión.
 
 Tras confirmar:
-- Aparece arriba una tarjeta flotante que no bloquea el formulario y se puede cerrar con la X:
+- Aparece arriba una tarjeta flotante que no bloquea el formulario. Se cierra con la X o deslizándola hacia cualquier lado (dedo o ratón): sigue al dedo y se desvanece; al soltar, si se ha arrastrado al menos 80 px o con un gesto rápido, sale volando hacia ese lado; si no, vuelve a su sitio. Como va fuera del marco de pantallas, deslizarla no cambia de pantalla.
   - **Éxito** (verde): cantidad en grande, concepto, categoría y fecha elegida para el movimiento (p. ej. "18 dic 2026"). Se cierra sola a los 6 s.
-  - **Error** (rojo, mismo diseño): "No se ha podido guardar", el motivo y los datos que se intentaron guardar. Se queda hasta cerrarla o volver a enviar.
-- Si todo fue bien, se vacían la cantidad y el concepto; el tipo, la fecha y la categoría se mantienen para apuntar varios seguidos.
+  - **Guardado en el móvil** (azul): si no hay red, la petición no llega o la respuesta no es válida. Mismos datos y "Se enviará al volver la conexión". Se cierra sola a los 6 s y el formulario se vacía como tras un guardado.
+  - **Error** (rojo, mismo diseño): "No se ha podido guardar", el motivo y los datos que se intentaron guardar. Se queda hasta cerrarla o volver a enviar. Sale cuando el servidor lo rechaza: el formulario conserva lo escrito (se corrige, p. ej. el token, y se vuelve a guardar) y el movimiento **no** queda en la cola. El motivo es siempre legible: el que da el script o "El servidor no ha dicho por qué" (nunca "undefined").
+
+Los importes se ven siempre con punto de miles y dos decimales ("1.450,00 €"), en Nuevo y en Registros.
+- Si se ha guardado (en la hoja o en el móvil), se vacían la cantidad y el concepto; el tipo, la fecha y la categoría se mantienen para apuntar varios seguidos.
 - Mientras se envía, el formulario queda deshabilitado.
+
+## Guardar sin conexión (cola)
+
+- Cada movimiento confirmado se guarda primero en el móvil y después se envía. **Si se cierra la app durante "Enviando…"**, al abrirla sigue en la cola como pendiente y se reintenta: si el primer envío ya había llegado a la hoja, saldrá duplicado.
+- Mientras haya movimientos sin guardar en la hoja, Nuevo y Registros muestran bajo la cabecera una franja azul ("Sin conexión · 2 pendientes", "2 pendientes de enviar", "1 no guardado") con "Ver". El que se está enviando en ese momento desde el formulario no cuenta.
+- "Ver" lleva a la pestaña Pendientes.
+- Los pendientes se envían solos, de uno en uno y en orden, al abrir la app, al volver a ella, al volver la red y después de un envío correcto. **Con la app cerrada no se envía nada.** Al enviarse, baja el contador sin más aviso.
+- Si el servidor rechaza uno al enviarlo desde la cola (o su categoría ya no existe), queda como "No guardado", no se reintenta solo y no frena a los siguientes. Un fallo de red para la tanda.
+- Se usa el token guardado en ese momento; sin token siguen pendientes. Fecha, concepto y cantidad son los confirmados.
+- La cola sobrevive a cerrar la app. Si no se puede escribir en el móvil (sin espacio), se envía igualmente; si además el envío falla, sale la tarjeta roja y el formulario no se vacía.
+- **No se controlan duplicados**: si el movimiento llegó a la hoja pero se perdió la respuesta, el reintento lo duplica y se borra a mano en la hoja.
+- Límite: con la app abierta en dos pestañas, las dos pueden enviar el mismo movimiento.
+
+## Pantalla Pendientes
+
+- Cabecera "Pendientes" con "Reintentar todo" (si hay algo), que envía rechazados y pendientes en el orden de la cola, también sin conexión aparente.
+- Debajo, una línea de estado: "Enviando…", "Sin conexión · se enviarán solos al volver la red", "No se ha podido enviar: motivo" o "Se enviarán solos". Sin token, al reintentar avisa "Falta el token: guárdalo en Ajustes.".
+- **No guardados · N** (rechazados): icono, concepto, categoría y fecha, importe, motivo en rojo, "Reintentar" (solo ese) y "Descartar". Si vuelve a rechazarse se actualiza el motivo; si falla por red pasa a pendiente.
+- **Pendientes de enviar · N**: igual, con el porqué en ámbar ("sin conexión", "sin respuesta (lento)" o "respuesta no válida") y solo "Descartar".
+- Descartar se confirma en la propia fila. El que se está enviando pone "Enviando…" y no se puede descartar; mientras hay un envío de la cola en marcha no se puede pedir otro. El que se está enviando desde el formulario no aparece.
+- Vacía: icono verde, "Todo está guardado en la hoja".
 
 ## Consultar movimientos (Registros)
 
 Solo lectura. De arriba abajo:
 
-1. **Título** con botón de actualizar. El **selector de mes** (‹ Mes Año ›) va abajo, fijo justo encima de la barra Nuevo/Registros, para usarlo con el pulgar. Al entrar se sitúa en el mes actual; las flechas cambian de año sin límite. Si se está en otro mes, aparece un botón flotante "Mes actual" abajo a la derecha, sobre el selector, que vuelve al mes de hoy (y pide ese año si había cambiado).
-2. **Tres tarjetas** del mes: Gastos, Ingresos e Invertido. Al tocar una, se ve su lista filtrada.
-3. **Selector** Movimientos / Desglose.
+1. **Título** con botones de buscar (ver "Búsqueda") y actualizar. El **selector de mes** (‹ Mes Año ›) va abajo, fijo justo encima de la barra de pantallas, para usarlo con el pulgar. Al entrar se sitúa en el mes actual; las flechas cambian de año sin límite. En la vista Año el selector muestra solo el año y las flechas cambian de año (se conserva el mes). Si se está en otro mes, aparece un botón flotante "Mes actual" abajo a la derecha, sobre el selector, que vuelve al mes de hoy (y pide ese año si había cambiado). En la vista Año el botón se llama "Año actual" y solo aparece si el año mostrado no es el de hoy; hace lo mismo.
+2. **Tres tarjetas** del mes (en Movimientos y Desglose): Gastos, Ingresos e Invertido. Al tocar una, se ve su lista filtrada. Bajo cada importe, la comparación con el mes anterior (ver "Comparación con el mes anterior").
+   - Debajo, **una línea de balance** (no se toca), visible en Movimientos y Desglose: "Balance +380,00 €" (ingresos − gastos − inversión) y "Ahorras el 38 %" ((ingresos − gastos) / ingresos: la inversión cuenta como ahorro). Sin ingresos: "sin ingresos este mes". Cifras en verde, o en rojo si son negativas. El filtro no la cambia.
+3. **Selector** Movimientos / Desglose / Año.
 4. **Movimientos**: lista por días, lo más reciente arriba, con el total de gastos de cada día y un grupo "Sin día" al final. Encima, un filtro de selección múltiple (Todos, Ingresos, Inversión y categorías de gasto del mes) con el número de movimientos y, solo si el filtro es de un único tipo, su suma. El filtro se mantiene al cambiar de mes y no se recuerda al reabrir la app.
-5. **Desglose**: gastos por categoría, de mayor a menor, con importe, porcentaje y barra. Tocar una categoría la deja como único filtro en Movimientos.
+   - Los pendientes y rechazados del año y mes mostrados salen encima de la lista, en "Sin guardar en la hoja", con la marca "Pendiente" o "No guardado". **No cuentan** en tarjetas, balance, comparativas, desglose, vista Año ni búsqueda, y el filtro no los oculta. Si la cola guarda algo con Registros a la vista, se vuelve a pedir el año.
+5. **Desglose**: gastos por categoría, de mayor a menor, con importe, porcentaje, barra y un chip con la variación frente al mes anterior. Tocar una categoría la deja como único filtro en Movimientos.
+6. **Año**: ver "Vista Año".
 
 Un `tipoGasto` que no esté en el catálogo se muestra tal cual, con icono genérico, y cuenta como gasto.
 
-Datos: se pide el año entero; cambiar de mes dentro del año no hace peticiones. Se vuelve a pedir en cada entrada a la pantalla, al cambiar de año y al pulsar actualizar. Hay una copia por año en el navegador que se ve al momento y sin conexión; si la descarga falla aparece la franja ámbar con "Reintentar". Sin token no se pide nada y se ofrece ir a Ajustes.
+Datos: se pide el año entero; cambiar de mes dentro del año no hace peticiones (salvo al mostrar enero, ver abajo). Se vuelve a pedir en cada entrada a la pantalla, al cambiar de año y al pulsar actualizar. Hay una copia por año en el navegador que se ve al momento y sin conexión; si la descarga falla aparece la franja ámbar con "Reintentar". Sin token no se pide nada y se ofrece ir a Ajustes.
+
+### Comparación con el mes anterior
+
+- En las tarjetas, p. ej. "▼ 13 % vs nov"; en cada fila del desglose, un chip "▼ 13 %". En gastos subir es rojo y bajar verde; en ingresos al revés; inversión en gris. Sin cambio: "= 0 %".
+- **Mes en curso**: se compara del día 1 a hoy en los dos meses. **Meses cerrados**: mes completo. **Meses futuros**: no se compara. Los movimientos sin día cuentan siempre, en los dos meses.
+- Si el mes anterior no tiene ningún movimiento, la tarjeta dice "sin datos de noviembre". Si tiene movimientos pero esa tarjeta sumaba 0 (p. ej. no se invirtió), dice "nuevo vs nov" si ahora hay algo, y nada si también es 0. En el desglose, una categoría sin gasto el mes anterior dice "nuevo"; si el mes anterior no tiene ningún gasto, no hay chips.
+- **Enero** compara con diciembre del año anterior: lo descargado en la sesión; si no, la copia guardada, que además se refresca; si no hay nada, se pide ese año entero en segundo plano (como mucho una vez por año en cada entrada a la pantalla). Si falla o la pestaña no existe, "sin datos de diciembre 2025" y sin aviso.
+
+### Vista Año
+
+- En lugar de las tarjetas del mes y la línea de balance: **Gastado** en el año, **Media al mes** (de los meses con algún movimiento, hasta el actual), **Ahorrado** (ingresos − gastos; la inversión cuenta como ahorro) y **Mes más caro**.
+- Gráfico con el gasto de ENE a DIC, a escala del mes con más gasto. Importes abreviados ("312", "1,5k"). El mes en curso va en el color de marca.
+- Mes sin ningún movimiento: "—" y sin barra. Mes con movimientos pero sin gastos: "0 €". Meses futuros: vacíos, no se pueden tocar y no cuentan en las cifras.
+- Tocar un mes abre sus Movimientos con el filtro en "Todos".
+- No hace peticiones propias: usa el año ya cargado, también sin conexión.
+
+### Búsqueda
+
+- La lupa de la cabecera abre el campo con el foco puesto; la cabecera pasa a ser el campo y una ✕, que se quedan arriba al hacer scroll. Los resultados sustituyen a tarjetas, balance, selector de vista, filtro, lista y gráfico. El aviso ámbar se sigue viendo.
+- Busca en todo el año mostrado, en el concepto y en el nombre visible de la categoría (y "Ingresos"/"Inversión"), por subcadena y sin distinguir mayúsculas, tildes, diéresis ni espacios repetidos. La ñ es una letra propia ("ano" no encuentra "año"). No busca importes ni fechas. Desde 2 caracteres. No hace peticiones al escribir y funciona sin conexión con la copia del año.
+- Ignora el filtro de categorías, sin borrarlo.
+- "N resultados en <año>" y su suma si todos son del mismo tipo. Agrupados por mes, del más reciente al más antiguo, cada uno con su suma (mismo criterio); los movimientos sin día, al final de su mes. Lo encontrado en el concepto va resaltado.
+- El selector de abajo muestra solo el año y sus flechas cambian el año en el que se busca; "Año actual" como en la vista Año.
+- Tocar un resultado cierra la búsqueda y abre Movimientos en su mes con el filtro en "Todos". La ✕ borra el texto y vuelve a la vista, mes, año y filtro de antes.
+- Al salir de Registros y volver, sigue abierta con su texto, pero sobre el año actual (y la ✕ deja el mes actual). No se recuerda al cerrar la app.
 
 ## Catálogo de tipos y categorías
 
@@ -70,5 +123,5 @@ Datos: se pide el año entero; cambiar de mes dentro del año no hace peticiones
 ## Lo que la app NO hace (hoy)
 
 - No edita ni borra movimientos: eso se hace en la hoja de cálculo.
-- No funciona del todo sin conexión: el catálogo y los movimientos ya consultados se ven gracias a las copias guardadas, pero el envío necesita red y no hay cola offline.
+- No funciona del todo sin conexión: el catálogo y los movimientos ya consultados se ven gracias a las copias guardadas y lo apuntado se queda en una cola, pero no se envía nada con la app cerrada.
 - No tiene modo oscuro: siempre usa el tema claro, por decisión de diseño (ver [decisions.md](decisions.md)).

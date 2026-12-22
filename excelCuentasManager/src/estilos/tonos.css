@@ -1,0 +1,12 @@
+/* Colores de las cifras de Registros (balance y comparaciones). Se carga con <style scoped src>. */
+.bueno {
+  color: #2e7d32;
+}
+
+.malo {
+  color: #c62828;
+}
+
+.neutro {
+  color: var(--muted);
+}

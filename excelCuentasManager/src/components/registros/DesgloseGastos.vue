@@ -1,8 +1,10 @@
 <script setup lang="ts">
-// Desglose de gastos del mes por categoría, de mayor a menor, con porcentaje y barra.
+// Desglose de gastos del mes por categoría, de mayor a menor, con porcentaje, barra y un chip
+// con la variación frente al mes anterior.
 import { computed } from 'vue'
 import AppIcon from '../AppIcon.vue'
-import { euros, type ResumenCategoria } from '../../registros'
+import { euros } from '../../formato'
+import type { ResumenCategoria } from '../../registros'
 
 const props = defineProps<{
   /** Categorías de gasto con movimientos en el mes. */
@@ -33,6 +35,7 @@ const filas = computed(() =>
       <span class="cabecera">
         <AppIcon :name="f.icon" class="icono" />
         <span class="nombre">{{ f.label }}</span>
+        <span v-if="f.comparacion" class="chip" :class="f.comparacion.tono">{{ f.comparacion.texto }}</span>
         <span class="porcentaje">{{ f.porcentaje }} %</span>
         <span class="importe">{{ euros(f.total) }}</span>
       </span>
@@ -41,7 +44,27 @@ const filas = computed(() =>
   </div>
 </template>
 
+<style scoped src="../../estilos/tonos.css"></style>
+
 <style scoped>
+.chip {
+  flex-shrink: 0;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: #f0f2f5;
+  font-size: 0.7rem;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.chip.bueno {
+  background: #e8f5e9;
+}
+
+.chip.malo {
+  background: #fdecea;
+}
+
 .desglose {
   margin-top: 10px;
 }

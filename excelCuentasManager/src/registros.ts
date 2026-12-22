@@ -1,6 +1,7 @@
 // Movimientos guardados en la hoja. Los sirve el Apps Script (GET records), un año entero cada
 // vez, y se guarda una copia por año en localStorage para verlos al momento y sin conexión.
-// También están aquí la suma y el formato de importes.
+// También está aquí la suma de importes; su formato está en formato.ts.
+import type { Comparacion } from './calculos'
 import { esObjeto, type FalloCatalogo } from './catalogo'
 import type { InfoTipo } from './categorias'
 import { MESES } from './config'
@@ -26,6 +27,8 @@ export interface ResumenCategoria {
   icon: IconName
   total: number
   numero: number
+  /** Frente al mes anterior; null si no hay con qué comparar. */
+  comparacion: Comparacion | null
 }
 
 const claveCopia = (anio: number) => `api-cuentas-registros-${anio}`
@@ -103,11 +106,4 @@ export async function descargarRegistros(endpoint: string, token: string, anio: 
 /** Suma las cantidades en céntimos para no arrastrar errores de decimales. */
 export function sumar(lista: { cantidad: number }[]): number {
   return lista.reduce((total, m) => total + Math.round(m.cantidad * 100), 0) / 100
-}
-
-const formatoEuros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' })
-
-/** Importe con formato español, p. ej. "12,50 €". */
-export function euros(n: number): string {
-  return formatoEuros.format(n)
 }

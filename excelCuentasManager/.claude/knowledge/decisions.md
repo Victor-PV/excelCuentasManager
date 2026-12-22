@@ -2,6 +2,46 @@
 
 Registro breve de decisiones tomadas y su motivo, para no volver a debatirlas. La más reciente va arriba. Formato: fecha · decisión · motivo · alternativas descartadas.
 
+## 2026-12-22 · Flujo de agentes según el tamaño del cambio, con `reviewer`
+- **Decisión**: cambios pequeños en el chat, medianos con `analyst` → `worker` → `reviewer`, y grandes o difusos con el flujo completo y aprobación del usuario tras los requisitos y el plan. Se añade `reviewer` (Sonnet, no modifica nada) y `requirements` pasa de Haiku a Sonnet. Las reglas están en [CLAUDE.md](../../CLAUDE.md).
+- **Motivo**: el `worker` comprobaba su propio trabajo, y un contrato roto no hace fallar el build; un requisito mal entendido estropea los pasos siguientes; el flujo completo es demasiado para un cambio pequeño.
+- **Descartado**: muchos agentes en paralelo (los cambios van en cadena y se pisarían los archivos).
+- **Amplía** el flujo del 2026-12-17.
+
+## 2026-12-22 · Pendientes es una tercera pestaña
+- **Decisión**: pestaña fija "Pendientes" con insignia, que sustituye al diálogo de la cola; "Ver" de la franja lleva a ella. La navegación se calcula por el orden de `pantallas` (sin casos por pantalla). Reintentar uno es una tanda limitada a ese `id`; mientras hay una tanda, los botones de reintentar están deshabilitados. La cola guarda la `causa` del fallo (tres valores) como campo opcional sin validar.
+- **Motivo**: un sitio siempre a mano para ver lo que no está en la hoja; deshabilitar es más simple que encolar peticiones; validar `causa` descartaría las colas antiguas.
+- **Descartado**: mantener además el diálogo (dos sitios para lo mismo); casos especiales para tres pantallas; historial de enviados.
+
+## 2026-12-22 · Cola sin conexión, sin controlar duplicados
+- **Decisión**: cada movimiento confirmado se guarda en `localStorage` antes de enviarlo; lo que no se puede enviar se reintenta solo con la app abierta. **No se controlan duplicados**: un fallo de red, una respuesta no válida o cerrar la app durante "Enviando…" dejan el movimiento como pendiente aunque el script pudiera haberlo guardado. Sin cambios en el Apps Script ni en el payload. Un rechazo en un envío normal no entra en la cola y conserva el formulario; solo un rechazo al reintentar desde la cola queda como "No guardado". Los envíos van en fila, de uno en uno, con un corte a los 60 s. Los pendientes se ven aparte y no cuentan en ninguna cifra.
+- **Motivo**: es una app personal; el usuario prefiere una fila repetida, que borra a mano, a perder un movimiento. Con un token mal puesto, se corrige y se vuelve a pulsar Guardar sin reescribir. El script no tiene `LockService`, así que dos `POST` a la vez podrían pisarse.
+- **Descartado**: `id` por movimiento en el script (se deja para más adelante); estado "pendiente de confirmar"; guardar en la cola solo cuando el envío falla (se perdería al cerrar la app a mitad); buscar el movimiento en `records` antes de reintentar (dos cafés iguales parecerían uno); Background Sync (necesita un service worker propio); IndexedDB; contar los pendientes en los totales.
+
+## 2026-12-22 · Búsqueda en el año, aparte del filtro
+- **Decisión**: modo búsqueda desde una lupa en la cabecera, que sustituye todo lo de debajo. Busca en el año mostrado e **ignora el filtro de categorías** (no lo aplica ni lo borra). Comparación sin mayúsculas ni diacríticos (NFD), **salvo la ñ, que se conserva como letra propia**. Desde 2 caracteres. La ✕ vuelve al mes y año desde los que se abrió.
+- **Motivo**: el propio texto permite buscar por categoría, y un filtro que no se ve confundiría; no ocupa sitio mientras no se usa; escribir sin tildes en el móvil es lo habitual, pero en español la ñ es otra letra ("ano" no es "año").
+- **Descartado**: intersección con el filtro (RF4.7); campo fijo encima de la lista; tratar la ñ como n; `v-html` para resaltar (inyección); `v-model` en el campo (con el teclado de Android no actualiza hasta terminar la palabra); un año propio para la búsqueda (duplicaría la descarga).
+
+## 2026-12-22 · Vista anual con gráfico propio
+- **Decisión**: tercera vista "Año" en Registros. Las cifras del año ocupan el sitio de las tarjetas del mes, con su mismo tamaño. Gráfico de 12 columnas con botones y CSS, solo gasto, a escala del mes con más gasto. Los meses futuros no cuentan en ninguna cifra; un mes sin movimientos se distingue de uno con 0 €. Importes abreviados y sin "€" en las barras. Las flechas cambian de año conservando el mes. Al tocar una barra, el filtro vuelve a "Todos". En la vista Año el botón flotante es "Año actual" y solo depende del año. El gráfico no lleva `data-no-deslizar`.
+- **Motivo**: a 360 px cada mes tiene unos 26 px; que el selector de vista no se mueva al cambiar de vista; quien viene del año quiere ver el mes entero y un filtro antiguo, invisible desde el gráfico, confunde; un toque no cambia de pantalla y así se puede seguir deslizando sobre el gráfico.
+- **Descartado**: librería de gráficos; SVG; barras horizontales (no caben en 667 px de alto); ingresos como segunda serie; conservar el filtro al tocar una barra.
+
+## 2026-12-22 · Importes con punto de miles siempre, con formato propio
+- **Decisión**: los importes se formatean en [formato.ts](../../src/formato.ts) ("1.450,00 €"), no con `Intl.NumberFormat('es-ES')`.
+- **Motivo**: en español, `Intl` solo separa los miles a partir de 5 cifras ("1450,00 €"), y en una lista de importes se lee peor. `useGrouping: 'always'` lo arreglaría, pero no está en los tipos ES2020 del proyecto ni en navegadores algo antiguos.
+- **Descartado**: forzar los tipos con un cast; usar el locale `de-DE` (mismo aspecto, pero confuso de leer en el código).
+
+## 2026-12-22 · Errores del envío siempre legibles
+- **Decisión**: la tarjeta de error lee el motivo de `error`, `messsage` (errata del script) o `message`, le quita el "Error: " inicial y, si no hay ninguno, dice "El servidor no ha dicho por qué". Los fallos de red y de JSON tienen su propio texto en español.
+- **Motivo**: con el error interno del script se mostraba "undefined", y con un fallo de red, el texto del navegador en inglés ("Failed to fetch").
+
+## 2026-12-22 · Balance, % de ahorro y comparación con el mes anterior
+- **Decisión**: una línea de texto bajo las tarjetas con el balance y el % de ahorro, contando la inversión como ahorro. Comparación en tarjetas y desglose; el mes en curso se compara hasta el mismo día, los cerrados enteros y los futuros no se comparan. Los movimientos sin día cuentan siempre. Enero pide el año anterior entero si hace falta.
+- **Motivo**: comparar un mes a medias con uno entero daría bajadas sin sentido; los movimientos sin día ya forman parte del total del mes; pedir el año entero deja su copia completa.
+- **Descartado**: bloque destacado, cuarta tarjeta, meter el % en la tarjeta de Ingresos o una barra en Desglose; excluir los movimientos sin día; pedir solo diciembre.
+
 ## 2026-12-22 · Código repartido en componentes, composables y estilos compartidos
 - **Decisión**: cada bloque de pantalla es un componente, el estado vive en composables y los estilos comunes en `src/estilos/`, cargados con `<style scoped src>`. Sin router ni store.
 - **Motivo**: que se pueda modificar la app sin haberla escrito, sin cambiar su comportamiento ni su aspecto.

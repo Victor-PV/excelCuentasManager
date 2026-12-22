@@ -1,20 +1,12 @@
-// Envío de un movimiento a la hoja en dos tiempos: primero se pide confirmación (no se envía
-// nada) y, al confirmar, se hace el POST. El formulario valida y monta los datos antes de
-// llamar aquí. El formato de lo que se envía está en .claude/knowledge/contracts.md.
+// Envío de un movimiento desde el formulario en dos tiempos: primero se pide confirmación (no se
+// envía nada) y, al confirmar, se envía. El formulario valida y monta los datos antes de llamar
+// aquí. El POST está en envio.ts. Antes de enviar, el movimiento se guarda en la cola del móvil
+// (useCola.ts): si no hay red, o se cierra la app a mitad, se reintentará.
 import { ref } from 'vue'
-import { ENDPOINT } from '../config'
+import { anotarFallo } from '../cola'
+import { enviarMovimiento, type MovimientoEnvio } from '../envio'
+import { guardarAntesDeEnviar, retirarDeCola, soltar, vaciarCola } from './useCola'
 import type { useResultado } from './useResultado'
-
-/** Lo que se envía al Apps Script. No cambiar nombres ni tipos sin cambiar también el script. */
-export interface MovimientoEnvio {
-  token: string
-  anio: number
-  mes: string | undefined
-  dia: number
-  tipoGasto: string
-  concepto: string
-  cantidad: number
-}
 
 interface Opciones {
   /** Tarjeta de resultado donde se vuelca lo enviado y la respuesta. */
@@ -23,14 +15,14 @@ interface Opciones {
   abrirDialogo: () => void
   /** Cierra el diálogo de confirmación. */
   cerrarDialogo: () => void
-  /** Se llama solo cuando el servidor confirma que ha guardado. */
+  /** Se llama cuando el movimiento ya está a salvo: en la hoja o en la cola del móvil. */
   alGuardar: () => void
 }
 
 /**
  * Confirmación y envío de un movimiento.
  * @returns `loading` (envío en curso), `pendiente` (movimiento sin confirmar),
- * `pedirConfirmacion(payload, fecha)` y `confirmarEnvio()`, que hace el POST a la red
+ * `pedirConfirmacion(payload, fecha)` y `confirmarEnvio()`, que envía o deja en la cola
  */
 export function useEnvio({ resultado, abrirDialogo, cerrarDialogo, alGuardar }: Opciones) {
   const loading = ref(false)
@@ -50,32 +42,58 @@ export function useEnvio({ resultado, abrirDialogo, cerrarDialogo, alGuardar }: 
     abrirDialogo()
   }
 
+  // No se ha podido enviar. Si está en la cola, cuenta como guardado; si no se pudo escribir en
+  // ella, el formulario se queda como está
+  function sinEnviar(enCola: boolean) {
+    if (enCola) {
+      resultado.mostrarResultado('movil', 'Se enviará al volver la conexión')
+      alGuardar()
+    } else {
+      resultado.mostrarResultado('err', 'No hay conexión y no se ha podido guardar en el móvil')
+    }
+  }
+
   async function confirmarEnvio() {
     const payload = pendiente.value
     if (!payload) return
     pendiente.value = null // evita un segundo envío con un doble toque
     cerrarDialogo()
 
+    // Primero al móvil: si se cierra la app durante el envío, no se pierde
+    const id = guardarAntesDeEnviar(payload)
+    if (!navigator.onLine) {
+      if (id) soltar(id)
+      sinEnviar(id !== null)
+      return
+    }
+
     loading.value = true
     try {
-      // Sin cabecera Content-Type a propósito: el cuerpo viaja como text/plain y así el navegador
-      // no hace la petición previa (preflight) de CORS, que Apps Script no admite
-      const res = await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(payload) })
-      const json = await res.json()
-
-      if (json.ok) {
+      const envio = await enviarMovimiento(payload)
+      if (envio.tipo === 'ok') {
+        if (id) retirarDeCola(id)
+        const r = envio.respuesta
         // El servidor repite lo que ha guardado; lo que falte se queda con lo enviado
-        if (json.tipoGasto) resultado.resultTipoGasto.value = String(json.tipoGasto).replace(/#/g, '').trim()
-        if (json.cantidad != null) resultado.resultCantidad.value = String(json.cantidad)
-        if (json.concepto) resultado.resultConcepto.value = String(json.concepto)
-        resultado.mostrarResultado(true, json.message ?? 'Guardado')
+        if (r.tipoGasto) resultado.resultTipoGasto.value = String(r.tipoGasto).replace(/#/g, '').trim()
+        if (r.cantidad != null) resultado.resultCantidad.value = String(r.cantidad)
+        if (r.concepto) resultado.resultConcepto.value = String(r.concepto)
+        resultado.mostrarResultado('ok', typeof r.message === 'string' ? r.message : 'Guardado')
         alGuardar()
+        vaciarCola() // hay red: se aprovecha para enviar lo que estuviera esperando
+      } else if (envio.tipo === 'fallo') {
+        if (id) anotarFallo(id, envio.causa) // soltar() (en el finally) relee la cola
+        sinEnviar(id !== null)
       } else {
-        resultado.mostrarResultado(false, String(json.error))
+        // Rechazado: no se queda en la cola y el formulario conserva lo escrito para corregirlo
+        // (p. ej. el token) y volver a pulsar Guardar
+        if (id) retirarDeCola(id)
+        resultado.mostrarResultado('err', envio.motivo)
       }
     } catch (error) {
-      resultado.mostrarResultado(false, (error as Error).message)
+      // Red de seguridad: un fallo inesperado del propio código no debe dejar la pantalla colgada
+      resultado.mostrarResultado('err', error instanceof Error ? error.message : 'Error inesperado')
     } finally {
+      if (id) soltar(id)
       loading.value = false
     }
   }

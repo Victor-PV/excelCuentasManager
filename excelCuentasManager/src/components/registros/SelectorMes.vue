@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Selector de mes (‹ Mes Año ›) fijo abajo, sobre la barra de pantallas, para usarlo con el
-// pulgar. Incluye el botón flotante "Mes actual". No cambia el mes: avisa a RegistrosView.
+// pulgar; en la vista Año y al buscar es de año (‹ Año ›). Incluye el botón flotante "Mes actual" ("Año
+// actual" en la vista Año). No cambia nada: avisa a RegistrosView.
 import AppIcon from '../AppIcon.vue'
 
 const NOMBRES_MES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
@@ -9,11 +10,13 @@ defineProps<{
   anio: number
   /** 0-11 */
   mes: number
-  /** Si es false se muestra el botón "Mes actual". */
+  /** Si es false se muestra el botón para volver a hoy. Con soloAnio se refiere al año. */
   enMesActual: boolean
+  /** true en la vista Año y al buscar: se muestra solo el año y las flechas son de año. */
+  soloAnio: boolean
 }>()
 const emit = defineEmits<{
-  /** Avanzar (1) o retroceder (-1) un mes. */
+  /** Avanzar (1) o retroceder (-1) un mes, o un año si soloAnio. */
   mover: [paso: number]
   /** Volver al mes de hoy. */
   mesActual: []
@@ -24,12 +27,12 @@ const emit = defineEmits<{
   <div class="meses">
     <Transition name="flotante">
       <button v-if="!enMesActual" type="button" class="volver-hoy" @click="emit('mesActual')">
-        <AppIcon name="calendar" />Mes actual
+        <AppIcon name="calendar" />{{ soloAnio ? 'Año actual' : 'Mes actual' }}
       </button>
     </Transition>
-    <button type="button" class="icon-btn" aria-label="Mes anterior" @click="emit('mover', -1)"><AppIcon name="chevronLeft" /></button>
-    <span aria-live="polite">{{ NOMBRES_MES[mes] }} {{ anio }}</span>
-    <button type="button" class="icon-btn" aria-label="Mes siguiente" @click="emit('mover', 1)"><AppIcon name="chevronRight" /></button>
+    <button type="button" class="icon-btn" :aria-label="soloAnio ? 'Año anterior' : 'Mes anterior'" @click="emit('mover', -1)"><AppIcon name="chevronLeft" /></button>
+    <span aria-live="polite">{{ soloAnio ? anio : `${NOMBRES_MES[mes]} ${anio}` }}</span>
+    <button type="button" class="icon-btn" :aria-label="soloAnio ? 'Año siguiente' : 'Mes siguiente'" @click="emit('mover', 1)"><AppIcon name="chevronRight" /></button>
   </div>
 </template>
 

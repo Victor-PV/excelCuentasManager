@@ -3,7 +3,8 @@
 // de cada día. Recibe los movimientos ya filtrados.
 import { computed } from 'vue'
 import AppIcon from '../AppIcon.vue'
-import { euros, sumar, type MovimientoVista } from '../../registros'
+import { euros, eurosDeMovimiento } from '../../formato'
+import { sumar, type MovimientoVista } from '../../registros'
 
 const props = defineProps<{
   /** Movimientos a mostrar, todos del mismo mes. */
@@ -11,6 +12,8 @@ const props = defineProps<{
   /** Año y mes (0-11) mostrados; sirven para saber el día de la semana. */
   anio: number
   mes: number
+  /** true si encima hay movimientos sin guardar: no se dice "No hay movimientos". */
+  ocultarVacio?: boolean
 }>()
 
 // "Jueves 18"; si el día no existe en el mes, solo el número
@@ -43,15 +46,11 @@ const grupos = computed(() => {
       }
     })
 })
-
-function importe(m: MovimientoVista): string {
-  return m.clase === 'ingreso' && m.cantidad >= 0 ? `+${euros(m.cantidad)}` : euros(m.cantidad)
-}
 </script>
 
 <template>
   <div>
-    <p v-if="!grupos.length" class="vacio">No hay movimientos</p>
+    <p v-if="!grupos.length && !ocultarVacio" class="vacio">No hay movimientos</p>
     <section v-for="g in grupos" :key="g.dia ?? 'sin-dia'">
       <h3>
         <span>{{ g.titulo }}</span>
@@ -64,7 +63,7 @@ function importe(m: MovimientoVista): string {
             <span class="concepto">{{ m.concepto }}</span>
             <span class="categoria">{{ m.label }}</span>
           </span>
-          <span class="importe" :class="{ ingreso: m.clase === 'ingreso' }">{{ importe(m) }}</span>
+          <span class="importe" :class="{ ingreso: m.clase === 'ingreso' }">{{ eurosDeMovimiento(m) }}</span>
         </li>
       </ul>
     </section>

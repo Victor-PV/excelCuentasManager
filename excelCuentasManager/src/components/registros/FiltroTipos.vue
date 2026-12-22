@@ -7,7 +7,8 @@ import PanelFiltro from './PanelFiltro.vue'
 import { catalogoActual } from '../../catalogo'
 import { FILTRO_GASTOS, infoTipo } from '../../categorias'
 import type { IconName } from '../../icons'
-import { euros, type ResumenCategoria } from '../../registros'
+import { euros } from '../../formato'
+import type { ResumenCategoria } from '../../registros'
 
 const props = defineProps<{
   /** Valores marcados; vacía = "Todos". Se usa con v-model:seleccion. */

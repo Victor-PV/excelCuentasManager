@@ -2,6 +2,7 @@
 import { createApp } from 'vue'
 import './style.css'
 import App from './App.vue'
+import { iniciarCola } from './composables/useCola'
 
 // Alto real de la ventana en la variable CSS --alto-ventana (la usa .marco en App.vue).
 // Se registra antes de montar la app para que su "resize" llegue antes que el de los componentes
@@ -13,3 +14,6 @@ fijarAltoVentana()
 window.addEventListener('resize', fijarAltoVentana)
 
 createApp(App).mount('#app')
+
+// Envía lo que quedara sin enviar y vuelve a intentarlo cuando vuelve la red o la app
+iniciarCola()
