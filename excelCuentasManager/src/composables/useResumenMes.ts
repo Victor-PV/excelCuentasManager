@@ -1,6 +1,7 @@
-// Cálculos de la pantalla Registros sobre el mes mostrado: totales, filtro y desglose. No pide
-// nada a la red: trabaja con los movimientos del año ya cargados.
+// Cálculos de la pantalla Registros sobre el mes mostrado: totales, balance, comparación con el
+// mes anterior, filtro y desglose. No pide nada a la red: trabaja con los movimientos ya cargados.
 import { computed, ref, type Ref } from 'vue'
+import { calcularBalance, diaDeCorte, hastaDia, nombreMes, porcentajeAhorro, variacion, type Comparacion } from '../calculos'
 import { catalogoActual } from '../catalogo'
 import { FILTRO_GASTOS, infoTipo, type Clase } from '../categorias'
 import { MESES } from '../config'
@@ -11,26 +12,85 @@ export type Vista = 'movimientos' | 'desglose'
 
 /**
  * Resumen, filtro y desglose del mes. La vista y el filtro se mantienen al cambiar de mes.
+ * El filtro no altera las tarjetas, el balance ni las comparaciones.
  * @param movimientos movimientos del año, o null si no hay datos
  * @param mes mes mostrado (0-11)
- * @returns `tarjetas`, `totalGastos`, `vista`, `seleccion` (vacía = "Todos"), `filtrarPor(value)`,
- * `filtrados`, `sumaFiltrada`, `otrasOpciones` y `categoriasDelMes`
+ * @param anio año mostrado
+ * @param anterior movimientos del año anterior (solo se usa en enero), o null si no hay
+ * @param anteriorPendiente true mientras se está pidiendo el año anterior
+ * @returns `tarjetas`, `balance`, `ahorro` (% o null sin ingresos), `totalGastos`, `vista`,
+ * `seleccion` (vacía = "Todos"), `filtrarPor(value)`, `filtrados`, `sumaFiltrada`,
+ * `otrasOpciones` y `categoriasDelMes`
  */
-export function useResumenMes(movimientos: Ref<Movimiento[] | null>, mes: Ref<number>) {
-  const delMes = computed<MovimientoVista[]>(() =>
-    (movimientos.value ?? [])
-      .filter(m => m.mes === MESES[mes.value])
+export function useResumenMes(
+  movimientos: Ref<Movimiento[] | null>,
+  mes: Ref<number>,
+  anio: Ref<number>,
+  anterior: Ref<Movimiento[] | null>,
+  anteriorPendiente: Ref<boolean>
+) {
+  // Los movimientos de un mes (0-11), listos para pintar
+  const delMesDe = (lista: Movimiento[] | null, numero: number): MovimientoVista[] =>
+    (lista ?? [])
+      .filter(m => m.mes === MESES[numero])
       .map(m => ({ ...m, ...infoTipo(m.tipoGasto, catalogoActual.value), clave: `${m.mes}-${m.tipoGasto}-${m.fila}` }))
-  )
 
-  const totalDe = (clase: Clase) => sumar(delMes.value.filter(m => m.clase === clase))
+  const delMes = computed(() => delMesDe(movimientos.value, mes.value))
+
+  const sumaDeClase = (lista: MovimientoVista[], clase: Clase) => sumar(lista.filter(m => m.clase === clase))
+  const totalDe = (clase: Clase) => sumaDeClase(delMes.value, clase)
   const totalGastos = computed(() => totalDe('gasto'))
+
+  const balance = computed(() => calcularBalance(totalDe('ingreso'), totalGastos.value, totalDe('inversion')))
+  const ahorro = computed(() => porcentajeAhorro(totalDe('ingreso'), totalGastos.value))
+
+  // ---- Comparación con el mes anterior ----
+  // Los dos meses, recortados al mismo día. null = no se muestra nada (mes futuro, o enero
+  // esperando la primera respuesta del año anterior)
+  const periodos = computed(() => {
+    const corte = diaDeCorte(anio.value, mes.value, new Date())
+    if (corte === null) return null
+    const esEnero = mes.value === 0
+    // Enero se compara con diciembre, que está en los datos del año anterior
+    const origen = esEnero ? anterior.value : movimientos.value
+    if (esEnero && origen === null && anteriorPendiente.value) return null
+    return {
+      actual: hastaDia(delMes.value, corte),
+      previo: hastaDia(delMesDe(origen, (mes.value + 11) % 12), corte)
+    }
+  })
+
+  function compararTarjeta(clase: Clase): Comparacion | null {
+    const p = periodos.value
+    if (!p) return null
+    const mesPrevio = nombreMes((mes.value + 11) % 12)
+    const actual = sumaDeClase(p.actual, clase)
+    const cambio = variacion(actual, sumaDeClase(p.previo, clase), clase)
+    if (!cambio) {
+      // El mes anterior no tiene nada de esta clase. Solo es "sin datos" si no tiene ningún
+      // movimiento; si los tiene, esta clase estaba a 0: "nuevo" si ahora hay algo, nada si tampoco
+      if (p.previo.length === 0) {
+        const cual = mes.value === 0 ? `${mesPrevio} ${anio.value - 1}` : mesPrevio
+        return { texto: `sin datos de ${cual}`, tono: 'neutro' }
+      }
+      return actual > 0 ? { texto: `nuevo vs ${mesPrevio.slice(0, 3)}`, tono: 'neutro' } : null
+    }
+    return { texto: `${cambio.texto} vs ${mesPrevio.slice(0, 3)}`, tono: cambio.tono }
+  }
+
+  function compararCategoria(value: string): Comparacion | null {
+    const p = periodos.value
+    // Sin ningún gasto el mes anterior no hay chips: ya lo dice la tarjeta
+    if (!p || sumaDeClase(p.previo, 'gasto') <= 0) return null
+    const total = (lista: MovimientoVista[]) => sumar(lista.filter(m => m.tipoGasto === value))
+    return variacion(total(p.actual), total(p.previo), 'gasto') ?? { texto: 'nuevo', tono: 'neutro' }
+  }
 
   // "filtro" es lo que se marca en el filtro al tocar la tarjeta
   const tarjetas = computed(() => [
-    { label: 'Gastos', filtro: FILTRO_GASTOS, total: totalGastos.value },
-    { label: 'Ingresos', filtro: catalogoActual.value.ingreso, total: totalDe('ingreso') },
-    { label: 'Invertido', filtro: catalogoActual.value.inversion, total: totalDe('inversion') }
+    { label: 'Gastos', filtro: FILTRO_GASTOS, total: totalGastos.value, comparacion: compararTarjeta('gasto') },
+    { label: 'Ingresos', filtro: catalogoActual.value.ingreso, total: totalDe('ingreso'), comparacion: compararTarjeta('ingreso') },
+    { label: 'Invertido', filtro: catalogoActual.value.inversion, total: totalDe('inversion'), comparacion: compararTarjeta('inversion') }
   ])
 
   const vista = ref<Vista>('movimientos')
@@ -81,10 +141,10 @@ export function useResumenMes(movimientos: Ref<Movimiento[] | null>, mes: Ref<nu
       .flatMap(([value, lista]) => {
         const primero = lista[0]
         if (!primero) return []
-        return [{ value, label: primero.label, icon: primero.icon, total: sumar(lista), numero: lista.length }]
+        return [{ value, label: primero.label, icon: primero.icon, total: sumar(lista), numero: lista.length, comparacion: compararCategoria(value) }]
       })
       .sort((a, b) => posicion(a.value) - posicion(b.value))
   })
 
-  return { tarjetas, totalGastos, vista, seleccion, filtrarPor, filtrados, sumaFiltrada, otrasOpciones, categoriasDelMes }
+  return { tarjetas, balance, ahorro, totalGastos, vista, seleccion, filtrarPor, filtrados, sumaFiltrada, otrasOpciones, categoriasDelMes }
 }

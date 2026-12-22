@@ -2,6 +2,11 @@
 
 Registro breve de decisiones tomadas y su motivo, para no volver a debatirlas. La más reciente va arriba. Formato: fecha · decisión · motivo · alternativas descartadas.
 
+## 2026-12-22 · Balance, % de ahorro y comparación con el mes anterior
+- **Decisión**: una línea de texto bajo las tarjetas con el balance y el % de ahorro, contando la inversión como ahorro. Comparación en tarjetas y desglose; el mes en curso se compara hasta el mismo día, los cerrados enteros y los futuros no se comparan. Los movimientos sin día cuentan siempre. Enero pide el año anterior entero si hace falta.
+- **Motivo**: comparar un mes a medias con uno entero daría bajadas sin sentido; los movimientos sin día ya forman parte del total del mes; pedir el año entero deja su copia completa.
+- **Descartado**: bloque destacado, cuarta tarjeta, meter el % en la tarjeta de Ingresos o una barra en Desglose; excluir los movimientos sin día; pedir solo diciembre.
+
 ## 2026-12-22 · Código repartido en componentes, composables y estilos compartidos
 - **Decisión**: cada bloque de pantalla es un componente, el estado vive en composables y los estilos comunes en `src/estilos/`, cargados con `<style scoped src>`. Sin router ni store.
 - **Motivo**: que se pueda modificar la app sin haberla escrito, sin cambiar su comportamiento ni su aspecto.

@@ -45,14 +45,22 @@ Tras confirmar:
 Solo lectura. De arriba abajo:
 
 1. **Título** con botón de actualizar. El **selector de mes** (‹ Mes Año ›) va abajo, fijo justo encima de la barra Nuevo/Registros, para usarlo con el pulgar. Al entrar se sitúa en el mes actual; las flechas cambian de año sin límite. Si se está en otro mes, aparece un botón flotante "Mes actual" abajo a la derecha, sobre el selector, que vuelve al mes de hoy (y pide ese año si había cambiado).
-2. **Tres tarjetas** del mes: Gastos, Ingresos e Invertido. Al tocar una, se ve su lista filtrada.
+2. **Tres tarjetas** del mes: Gastos, Ingresos e Invertido. Al tocar una, se ve su lista filtrada. Bajo cada importe, la comparación con el mes anterior (ver "Comparación con el mes anterior").
+   - Debajo, **una línea de balance** (no se toca), visible en Movimientos y Desglose: "Balance +380,00 €" (ingresos − gastos − inversión) y "Ahorras el 38 %" ((ingresos − gastos) / ingresos: la inversión cuenta como ahorro). Sin ingresos: "sin ingresos este mes". Cifras en verde, o en rojo si son negativas. El filtro no la cambia.
 3. **Selector** Movimientos / Desglose.
 4. **Movimientos**: lista por días, lo más reciente arriba, con el total de gastos de cada día y un grupo "Sin día" al final. Encima, un filtro de selección múltiple (Todos, Ingresos, Inversión y categorías de gasto del mes) con el número de movimientos y, solo si el filtro es de un único tipo, su suma. El filtro se mantiene al cambiar de mes y no se recuerda al reabrir la app.
-5. **Desglose**: gastos por categoría, de mayor a menor, con importe, porcentaje y barra. Tocar una categoría la deja como único filtro en Movimientos.
+5. **Desglose**: gastos por categoría, de mayor a menor, con importe, porcentaje, barra y un chip con la variación frente al mes anterior. Tocar una categoría la deja como único filtro en Movimientos.
 
 Un `tipoGasto` que no esté en el catálogo se muestra tal cual, con icono genérico, y cuenta como gasto.
 
-Datos: se pide el año entero; cambiar de mes dentro del año no hace peticiones. Se vuelve a pedir en cada entrada a la pantalla, al cambiar de año y al pulsar actualizar. Hay una copia por año en el navegador que se ve al momento y sin conexión; si la descarga falla aparece la franja ámbar con "Reintentar". Sin token no se pide nada y se ofrece ir a Ajustes.
+Datos: se pide el año entero; cambiar de mes dentro del año no hace peticiones (salvo al mostrar enero, ver abajo). Se vuelve a pedir en cada entrada a la pantalla, al cambiar de año y al pulsar actualizar. Hay una copia por año en el navegador que se ve al momento y sin conexión; si la descarga falla aparece la franja ámbar con "Reintentar". Sin token no se pide nada y se ofrece ir a Ajustes.
+
+### Comparación con el mes anterior
+
+- En las tarjetas, p. ej. "▼ 13 % vs nov"; en cada fila del desglose, un chip "▼ 13 %". En gastos subir es rojo y bajar verde; en ingresos al revés; inversión en gris. Sin cambio: "= 0 %".
+- **Mes en curso**: se compara del día 1 a hoy en los dos meses. **Meses cerrados**: mes completo. **Meses futuros**: no se compara. Los movimientos sin día cuentan siempre, en los dos meses.
+- Si el mes anterior no tiene ningún movimiento, la tarjeta dice "sin datos de noviembre". Si tiene movimientos pero esa tarjeta sumaba 0 (p. ej. no se invirtió), dice "nuevo vs nov" si ahora hay algo, y nada si también es 0. En el desglose, una categoría sin gasto el mes anterior dice "nuevo"; si el mes anterior no tiene ningún gasto, no hay chips.
+- **Enero** compara con diciembre del año anterior: lo descargado en la sesión; si no, la copia guardada, que además se refresca; si no hay nada, se pide ese año entero en segundo plano (como mucho una vez por año en cada entrada a la pantalla). Si falla o la pestaña no existe, "sin datos de diciembre 2025" y sin aviso.
 
 ## Catálogo de tipos y categorías
 

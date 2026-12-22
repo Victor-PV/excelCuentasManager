@@ -8,12 +8,15 @@ import { descargarRegistros, leerRegistrosGuardados, type Movimiento } from '../
 /**
  * Mes mostrado y datos de su año. Cada vez que se entra en la pantalla se vuelve al mes actual y
  * se pide el año de nuevo (así se ve lo editado a mano en la hoja). Cambiar de mes dentro del
- * mismo año no hace peticiones.
+ * mismo año no hace peticiones, salvo al mostrar enero: puede pedirse el año anterior para
+ * comparar con su diciembre.
  * Efectos: lee el token y las copias de localStorage; hace GET a la red. Usa watch, así que debe
  * llamarse dentro de <script setup>.
  * @param activa devuelve true cuando la pantalla Registros está a la vista
  * @returns `anio`, `mes` (0-11), `hayToken`, `movimientos` (null = no hay datos del año),
- * `cargando`, `aviso` (texto o null), `descargar`, `mover(paso)`, `enMesActual`, `irAMesActual`
+ * `cargando`, `aviso` (texto o null), `descargar`, `mover(paso)`, `enMesActual`, `irAMesActual`,
+ * `anterior` (movimientos del año anterior, solo válido en enero; null = no hay) y
+ * `anteriorPendiente` (true mientras se está pidiendo)
  */
 export function useRegistros(activa: () => boolean) {
   // ---- Mes mostrado ----
@@ -57,16 +60,52 @@ export function useRegistros(activa: () => boolean) {
     }
   }
 
+  // ---- Año anterior: solo para comparar enero con diciembre ----
+  const anterior = shallowRef<Movimiento[] | null>(null)
+  const anteriorPendiente = ref(false)
+  const yaPedidos = new Set<number>() // años pedidos así en esta entrada a la pantalla
+  const enCamino = new Set<number>() // años cuya petición no ha respondido todavía
+
+  // Si se muestra enero: lo de la sesión; si no, la copia guardada y además se pide
+  function prepararAnterior() {
+    if (mes.value !== 0) return
+    const previo = anio.value - 1
+    const enMemoria = memoria.get(previo)
+    anterior.value = enMemoria ?? leerRegistrosGuardados(previo)
+    if (!enMemoria) pedirAnterior(previo)
+    anteriorPendiente.value = enCamino.has(previo)
+  }
+
+  // En segundo plano y sin aviso si falla: sin datos, simplemente no hay comparación
+  async function pedirAnterior(previo: number) {
+    const token = localStorage.getItem(CLAVE_TOKEN) ?? ''
+    if (!token || yaPedidos.has(previo) || enCamino.has(previo)) return
+    yaPedidos.add(previo)
+    enCamino.add(previo)
+
+    const resultado = await descargarRegistros(ENDPOINT, token, previo)
+    enCamino.delete(previo)
+    if (resultado.ok) memoria.set(previo, resultado.movimientos)
+    // Ya se muestra otro año: pintar esta respuesta compararía con un año equivocado
+    if (previo !== anio.value - 1) return
+
+    anteriorPendiente.value = false
+    if (resultado.ok) anterior.value = resultado.movimientos
+  }
+
   // Cambia el mes mostrado; devuelve true si además cambia el año
   function irA(nuevoAnio: number, nuevoMes: number): boolean {
     mes.value = nuevoMes
-    if (nuevoAnio === anio.value) return false
-    anio.value = nuevoAnio
-    peticion++ // se descarta la respuesta pendiente del año anterior
-    cargando.value = false
-    fallo.value = null
-    movimientos.value = memoria.get(nuevoAnio) ?? leerRegistrosGuardados(nuevoAnio)
-    return true
+    const cambiaAnio = nuevoAnio !== anio.value
+    if (cambiaAnio) {
+      anio.value = nuevoAnio
+      peticion++ // se descarta la respuesta pendiente del año anterior
+      cargando.value = false
+      fallo.value = null
+      movimientos.value = memoria.get(nuevoAnio) ?? leerRegistrosGuardados(nuevoAnio)
+    }
+    prepararAnterior()
+    return cambiaAnio
   }
 
   function mover(paso: number) {
@@ -88,6 +127,7 @@ export function useRegistros(activa: () => boolean) {
   // Cada vez que se entra en la pantalla: mes actual y se vuelve a pedir el año
   watch(activa, esActiva => {
     if (!esActiva) return
+    yaPedidos.clear() // en cada entrada se puede volver a pedir el año anterior
     const hoy = new Date()
     irA(hoy.getFullYear(), hoy.getMonth())
     descargar()
@@ -101,5 +141,5 @@ export function useRegistros(activa: () => boolean) {
     return 'Movimientos sin actualizar: respuesta no válida del servidor'
   })
 
-  return { anio, mes, hayToken, movimientos, cargando, aviso, descargar, mover, enMesActual, irAMesActual }
+  return { anio, mes, hayToken, movimientos, cargando, aviso, descargar, mover, enMesActual, irAMesActual, anterior, anteriorPendiente }
 }

@@ -1,10 +1,12 @@
 <script setup lang="ts">
-// Las tres tarjetas del mes (Gastos, Ingresos, Invertido). Al tocar una se filtra la lista.
+// Las tres tarjetas del mes (Gastos, Ingresos, Invertido), con su comparación con el mes
+// anterior. Al tocar una se filtra la lista.
+import type { Comparacion } from '../../calculos'
 import { euros } from '../../registros'
 
 defineProps<{
   /** Una por tarjeta; "filtro" es el valor que se emite al tocarla. */
-  tarjetas: { label: string; filtro: string; total: number }[]
+  tarjetas: { label: string; filtro: string; total: number; comparacion: Comparacion | null }[]
   /** true si no hay datos del año: se muestra "—" y no se puede tocar. */
   sinDatos: boolean
 }>()
@@ -26,11 +28,14 @@ const emit = defineEmits<{
     >
       <span class="tarjeta-label">{{ t.label }}</span>
       <span class="tarjeta-total">{{ sinDatos ? '—' : euros(t.total) }}</span>
+      <span v-if="!sinDatos && t.comparacion" class="tarjeta-cambio" :class="t.comparacion.tono">{{ t.comparacion.texto }}</span>
     </button>
   </div>
 </template>
 
 <style scoped src="../../estilos/registros.css"></style>
+
+<style scoped src="../../estilos/tonos.css"></style>
 
 <style scoped>
 .tarjetas {
@@ -62,5 +67,12 @@ const emit = defineEmits<{
   font-size: 1rem;
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+/* "sin datos de …" puede ocupar dos líneas */
+.tarjeta-cambio {
+  font-size: 0.65rem;
+  line-height: 1.25;
+  text-align: center;
 }
 </style>

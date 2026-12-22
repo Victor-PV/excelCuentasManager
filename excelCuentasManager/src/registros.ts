@@ -1,6 +1,7 @@
 // Movimientos guardados en la hoja. Los sirve el Apps Script (GET records), un año entero cada
 // vez, y se guarda una copia por año en localStorage para verlos al momento y sin conexión.
 // También están aquí la suma y el formato de importes.
+import type { Comparacion } from './calculos'
 import { esObjeto, type FalloCatalogo } from './catalogo'
 import type { InfoTipo } from './categorias'
 import { MESES } from './config'
@@ -26,6 +27,8 @@ export interface ResumenCategoria {
   icon: IconName
   total: number
   numero: number
+  /** Frente al mes anterior; null si no hay con qué comparar. */
+  comparacion: Comparacion | null
 }
 
 const claveCopia = (anio: number) => `api-cuentas-registros-${anio}`

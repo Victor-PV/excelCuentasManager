@@ -54,14 +54,15 @@ Cada archivo empieza con un comentario que explica para qué sirve.
 |---|---|
 | [src/components/RegistrosView.vue](../../src/components/RegistrosView.vue) | Une las piezas de la pantalla |
 | [src/components/registros/TarjetasResumen.vue](../../src/components/registros/TarjetasResumen.vue) | Gastos, Ingresos, Invertido |
+| [src/components/registros/LineaBalance.vue](../../src/components/registros/LineaBalance.vue) | Línea de balance y % de ahorro |
 | [src/components/registros/SelectorVista.vue](../../src/components/registros/SelectorVista.vue) | Movimientos / Desglose |
 | [src/components/registros/FiltroTipos.vue](../../src/components/registros/FiltroTipos.vue) | Botón del filtro y resumen |
 | [src/components/registros/PanelFiltro.vue](../../src/components/registros/PanelFiltro.vue) | Desplegable del filtro |
 | [src/components/registros/ListaMovimientos.vue](../../src/components/registros/ListaMovimientos.vue) | Lista por días |
 | [src/components/registros/DesgloseGastos.vue](../../src/components/registros/DesgloseGastos.vue) | Gastos por categoría |
 | [src/components/registros/SelectorMes.vue](../../src/components/registros/SelectorMes.vue) | Selector de mes y botón "Mes actual" |
-| [src/composables/useRegistros.ts](../../src/composables/useRegistros.ts) | Mes mostrado y descarga del año |
-| [src/composables/useResumenMes.ts](../../src/composables/useResumenMes.ts) | Totales, filtro y desglose |
+| [src/composables/useRegistros.ts](../../src/composables/useRegistros.ts) | Mes mostrado, descarga del año y del año anterior (para enero) |
+| [src/composables/useResumenMes.ts](../../src/composables/useResumenMes.ts) | Totales, balance, comparación, filtro y desglose |
 
 ### Común
 
@@ -70,6 +71,8 @@ Cada archivo empieza con un comentario que explica para qué sirve.
 | [src/config.ts](../../src/config.ts) | `ENDPOINT`, clave del token y abreviaturas de mes |
 | [src/catalogo.ts](../../src/catalogo.ts) | Catálogo: `GET first_load`, validación, copia, reserva y catálogo en uso (`catalogoActual`) |
 | [src/registros.ts](../../src/registros.ts) | Movimientos: `GET records`, validación, copia por año y formato de importes |
+| [src/calculos.ts](../../src/calculos.ts) | Funciones puras: balance, % de ahorro, variación y recorte hasta el mismo día |
+| [src/estilos/tonos.css](../../src/estilos/tonos.css) | Verde, rojo y gris de las cifras de Registros |
 | [src/categorias.ts](../../src/categorias.ts) | Nombre, icono y clase de cada `tipoGasto` |
 | [src/components/AvisoFallo.vue](../../src/components/AvisoFallo.vue) | Franja ámbar con "Reintentar" |
 | [src/components/AppIcon.vue](../../src/components/AppIcon.vue) / [src/icons.ts](../../src/icons.ts) | Iconos de línea |

@@ -6,6 +6,7 @@ import AppIcon from './AppIcon.vue'
 import AvisoFallo from './AvisoFallo.vue'
 import DesgloseGastos from './registros/DesgloseGastos.vue'
 import FiltroTipos from './registros/FiltroTipos.vue'
+import LineaBalance from './registros/LineaBalance.vue'
 import ListaMovimientos from './registros/ListaMovimientos.vue'
 import SelectorMes from './registros/SelectorMes.vue'
 import SelectorVista from './registros/SelectorVista.vue'
@@ -22,11 +23,11 @@ const emit = defineEmits<{
   ajustes: []
 }>()
 
-const { anio, mes, hayToken, movimientos, cargando, aviso, descargar, mover, enMesActual, irAMesActual } =
+const { anio, mes, hayToken, movimientos, cargando, aviso, descargar, mover, enMesActual, irAMesActual, anterior, anteriorPendiente } =
   useRegistros(() => props.activa)
 
-const { tarjetas, totalGastos, vista, seleccion, filtrarPor, filtrados, sumaFiltrada, otrasOpciones, categoriasDelMes } =
-  useResumenMes(movimientos, mes)
+const { tarjetas, balance, ahorro, totalGastos, vista, seleccion, filtrarPor, filtrados, sumaFiltrada, otrasOpciones, categoriasDelMes } =
+  useResumenMes(movimientos, mes, anio, anterior, anteriorPendiente)
 </script>
 
 <template>
@@ -47,6 +48,8 @@ const { tarjetas, totalGastos, vista, seleccion, filtrarPor, filtrados, sumaFilt
       <AvisoFallo v-if="aviso" :mensaje="aviso" :cargando="cargando" @reintentar="descargar" />
 
       <TarjetasResumen :tarjetas="tarjetas" :sin-datos="movimientos === null" @elegir="filtrarPor" />
+
+      <LineaBalance v-if="movimientos !== null" :balance="balance" :ahorro="ahorro" />
 
       <SelectorVista v-model="vista" />
 
