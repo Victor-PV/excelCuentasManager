@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, shallowRef, computed, onMounted, onUnmounted } from 'vue'
 import AppIcon from './AppIcon.vue'
 import type { IconName } from '../icons'
+import { CATALOGO_RESERVA, descargarCatalogo, leerCatalogoGuardado, type Catalogo, type FalloCatalogo } from '../catalogo'
 
 const ENDPOINT = 'https://script.google.com/macros/s/AKfycbz1CX7gEDsORaHnbESVNJ4RtavX1T_WepWClnWsTdtnTUGwrjyha9hArFjej0eczH2H/exec'
 const API_KEY_TITLE = 'api-cuentas-token'
@@ -18,6 +19,7 @@ function guardarToken() {
   token.value = tokenInput.value.trim()
   localStorage.setItem(API_KEY_TITLE, token.value)
   showAjustes.value = !token.value
+  cargarCatalogo()
 }
 
 function toggleAjustes() {
@@ -26,33 +28,41 @@ function toggleAjustes() {
 }
 
 // ---- Tipo de movimiento ----
-// Los "value" son los textos que el Apps Script busca en la hoja: no cambiarlos.
 type Tipo = 'gasto' | 'ingreso' | 'inversion'
-const tipos: { id: Tipo; label: string; value: string | null }[] = [
-  { id: 'gasto', label: 'Gasto', value: null },
-  { id: 'ingreso', label: 'Ingreso', value: 'Resumen ingresos' },
-  { id: 'inversion', label: 'Inversión', value: 'Resumen inversión' }
+const tipos: { id: Tipo; label: string }[] = [
+  { id: 'gasto', label: 'Gasto' },
+  { id: 'ingreso', label: 'Ingreso' },
+  { id: 'inversion', label: 'Inversión' }
 ]
 const tipo = ref<Tipo>('gasto')
 
-const categorias: { value: string; label: string; icon: IconName }[] = [
-  { value: 'COMIDA', label: 'Comida', icon: 'cart' },
-  { value: 'VIDA DIARIA', label: 'Vida diaria', icon: 'sun' },
-  { value: 'COMIDAS FUERA', label: 'Comer fuera', icon: 'cutlery' },
-  { value: 'TRANSPORTE', label: 'Transporte', icon: 'bus' },
-  { value: 'HOGAR', label: 'Hogar', icon: 'home' },
-  { value: 'MENSUALIDADES', label: 'Mensualidades', icon: 'repeat' },
-  { value: 'OCIO', label: 'Ocio', icon: 'gamepad' },
-  { value: 'CAPRICHOS', label: 'Caprichos', icon: 'star' },
-  { value: 'CACHARROS', label: 'Cacharros', icon: 'plug' },
-  { value: 'SANIDAD', label: 'Sanidad', icon: 'health' },
-  { value: 'ROPA', label: 'Ropa', icon: 'shirt' },
-  { value: 'VIAJES', label: 'Viajes', icon: 'suitcase' },
-  { value: 'REGALOS', label: 'Regalos', icon: 'gift' },
-  { value: 'OTROS', label: 'Otros', icon: 'box' }
-]
+// Los "value" son los textos que el Apps Script busca en la hoja: vienen del backend (ver catalogo.ts)
+const catalogo = shallowRef<Catalogo>(leerCatalogoGuardado() ?? CATALOGO_RESERVA)
+
+// Icono según el "value"; los que no estén aquí usan el genérico
+const ICONOS = new Map<string, IconName>([
+  ['COMIDA', 'cart'],
+  ['VIDA DIARIA', 'sun'],
+  ['COMIDAS FUERA', 'cutlery'],
+  ['TRANSPORTE', 'bus'],
+  ['HOGAR', 'home'],
+  ['MENSUALIDADES', 'repeat'],
+  ['OCIO', 'gamepad'],
+  ['CAPRICHOS', 'star'],
+  ['CACHARROS', 'plug'],
+  ['SANIDAD', 'health'],
+  ['ROPA', 'shirt'],
+  ['VIAJES', 'suitcase'],
+  ['REGALOS', 'gift'],
+  ['OTROS', 'box']
+])
+const categorias = computed<{ value: string; label: string; icon: IconName }[]>(() =>
+  catalogo.value.gastos.map(g => ({ value: g.value, label: g.print, icon: ICONOS.get(g.value) ?? 'tag' }))
+)
 const NUM_PRINCIPALES = 7
-const categoria = ref('VIDA DIARIA')
+const categoria = ref<string>(
+  catalogo.value.gastos.some(g => g.value === 'VIDA DIARIA') ? 'VIDA DIARIA' : catalogo.value.gastos[0].value
+)
 const verTodas = ref(false)
 
 // En pantallas altas caben todas las categorías y no hace falta el botón "Más"
@@ -63,13 +73,13 @@ onMounted(() => consultaAlta.addEventListener('change', actualizarAlta))
 onUnmounted(() => consultaAlta.removeEventListener('change', actualizarAlta))
 
 const listaCompleta = computed(() => verTodas.value || pantallaAlta.value)
-const filasCategorias = computed(() => Math.ceil((listaCompleta.value ? categorias.length : NUM_PRINCIPALES + 1) / COLUMNAS))
+const filasCategorias = computed(() => Math.ceil((listaCompleta.value ? categorias.value.length : NUM_PRINCIPALES + 1) / COLUMNAS))
 
 // Plegada, la lista muestra las principales; si la elegida es otra, ocupa el último hueco
 const categoriasVisibles = computed(() => {
-  if (listaCompleta.value) return categorias
-  const principales = categorias.slice(0, NUM_PRINCIPALES)
-  const elegida = categorias.find(c => c.value === categoria.value)
+  if (listaCompleta.value) return categorias.value
+  const principales = categorias.value.slice(0, NUM_PRINCIPALES)
+  const elegida = categorias.value.find(c => c.value === categoria.value)
   if (!elegida || principales.includes(elegida)) return principales
   return [...principales.slice(0, -1), elegida]
 })
@@ -90,9 +100,11 @@ function elegirCategoria(value: string) {
 }
 
 // Valor final que se envía como "tipoGasto"
-const tipoGasto = computed(() =>
-  tipo.value === 'gasto' ? categoria.value : (tipos.find(t => t.id === tipo.value)!.value as string)
-)
+const tipoGasto = computed(() => {
+  if (tipo.value === 'ingreso') return catalogo.value.ingreso
+  if (tipo.value === 'inversion') return catalogo.value.inversion
+  return categoria.value
+})
 
 const textoBoton = computed(() => {
   if (loading.value) return 'Enviando…'
@@ -149,7 +161,7 @@ const cantidadGuardada = computed(() => {
     : resultCantidad.value
 })
 // Categoría con su nombre e icono de la app, si se reconoce
-const categoriaGuardada = computed(() => categorias.find(c => c.value === resultTipoGasto.value))
+const categoriaGuardada = computed(() => categorias.value.find(c => c.value === resultTipoGasto.value))
 
 function cerrarResultado() {
   if (resultTimer) clearTimeout(resultTimer)
@@ -180,6 +192,44 @@ interface Movimiento {
 const pendiente = ref<Movimiento | null>(null)
 const dialogo = ref<HTMLDialogElement | null>(null)
 const tipoLabel = computed(() => tipos.find(t => t.id === tipo.value)!.label)
+
+// ---- Catálogo remoto ----
+function aplicarCatalogo(nuevo: Catalogo) {
+  catalogo.value = nuevo
+  const gastos = nuevo.gastos.map(g => g.value)
+  if (!gastos.includes(categoria.value)) categoria.value = nuevo.gastos[0].value
+  // Si el movimiento a confirmar usa un valor que ya no existe, se cierra el diálogo sin enviar
+  const validos = [...gastos, nuevo.ingreso, nuevo.inversion]
+  if (pendiente.value && !validos.includes(pendiente.value.tipoGasto)) dialogo.value?.close()
+}
+
+// Aviso si no se ha podido actualizar el catálogo (se sigue con la copia o la reserva)
+const falloCatalogo = ref<FalloCatalogo | null>(null)
+const cargandoCatalogo = ref(false)
+const avisoCatalogo = computed(() => {
+  const f = falloCatalogo.value
+  if (!f) return null
+  if (f.motivo === 'red') return 'Lista sin actualizar: no hay conexión'
+  if (f.motivo === 'servidor') return `Lista sin actualizar: ${f.mensaje}`
+  return 'Lista sin actualizar: respuesta no válida del servidor'
+})
+
+async function cargarCatalogo() {
+  if (!token.value) {
+    falloCatalogo.value = null
+    return
+  }
+  cargandoCatalogo.value = true
+  const resultado = await descargarCatalogo(ENDPOINT, token.value)
+  cargandoCatalogo.value = false
+  if (resultado.ok) {
+    falloCatalogo.value = null
+    aplicarCatalogo(resultado.catalogo)
+  } else {
+    falloCatalogo.value = resultado
+  }
+}
+onMounted(cargarCatalogo)
 
 // Valida y pide confirmación; no envía nada
 function handleSubmit() {
@@ -260,6 +310,13 @@ async function confirmarEnvio() {
       </div>
       <p v-if="!token" class="hint">Necesitas un token para poder guardar movimientos.</p>
     </section>
+
+    <div v-if="avisoCatalogo" class="aviso-catalogo" role="status">
+      <span>{{ avisoCatalogo }}</span>
+      <button type="button" :disabled="cargandoCatalogo" @click="cargarCatalogo">
+        {{ cargandoCatalogo ? 'Reintentando…' : 'Reintentar' }}
+      </button>
+    </div>
 
     <form :class="{ enviando: loading }" @submit.prevent="handleSubmit">
       <fieldset :disabled="loading">
@@ -463,6 +520,31 @@ form.enviando {
   margin: 0;
   color: var(--muted);
   font-size: 0.8rem;
+}
+
+/* Aviso: no se ha podido actualizar el catálogo */
+.aviso-catalogo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #fff6e5;
+  color: #7a4b00;
+  font-size: 0.8rem;
+}
+
+.aviso-catalogo button {
+  flex-shrink: 0;
+  border: none;
+  background: none;
+  padding: 2px 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 /* Barra inferior: cantidad y guardar, siempre al alcance del pulgar */

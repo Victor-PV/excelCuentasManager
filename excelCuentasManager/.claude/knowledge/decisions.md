@@ -2,6 +2,11 @@
 
 Registro breve de decisiones tomadas y su motivo, para no volver a debatirlas. La más reciente va arriba. Formato: fecha · decisión · motivo · alternativas descartadas.
 
+## 2026-12-22 · Catálogo desde el backend, con copia y reserva
+- **Decisión**: las categorías y los `value` de ingreso e inversión se leen con `GET first_load`. Se guarda la última respuesta válida en `localStorage` y el código conserva una lista de reserva. El selector Gasto/Ingreso/Inversión y los iconos siguen siendo del cliente.
+- **Motivo**: un único catálogo, el del script, sin perder el uso del formulario sin cobertura.
+- **Descartado**: solo la lista fija en el cliente (se desincroniza); caché con el service worker (guardaría también respuestas de error); tomar del back las etiquetas del selector (cambiaría su texto).
+
 ## 2026-12-19 · Dos pantallas con selector inferior
 - **Decisión**: selector deslizante abajo con "Nuevo" y "Registros". Registros se deja vacía.
 - **Motivo**: se quieren consultar los movimientos desde la app, pero el diseño de la lista y el endpoint se decidirán después.

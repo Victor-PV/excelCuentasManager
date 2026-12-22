@@ -1,11 +1,12 @@
 # Contratos con el Apps Script / Google Sheets
 
-Verificado: 2026-12-17 (lado cliente, contra MainForm.vue) y 2026-12-22 (lado servidor, contra el código del Apps Script que pegó el usuario). El código del Apps Script **no está en este repo** (contiene el token): lo del lado servidor puede quedarse desfasado si se cambia el script.
+Verificado: 2026-12-22 (lado cliente, contra MainForm.vue y catalogo.ts) y 2026-12-22 (lado servidor, contra el código del Apps Script que pegó el usuario). El código del Apps Script **no está en este repo** (contiene el token): lo del lado servidor puede quedarse desfasado si se cambia el script.
 
 > ⚠️ Cambiar cualquier cosa de este documento puede hacer que los movimientos no se guarden, o se guarden en otro sitio, **sin que falle el build**. Cualquier cambio aquí requiere cambiar también el Apps Script y/o la hoja.
 
 ## Endpoint
 
+- La misma URL atiende `POST` (guardar) y `GET` (leer el catálogo, ver "Lectura").
 - `POST` a la URL de la web app de Apps Script (constante `ENDPOINT` en MainForm.vue).
 - El cuerpo es `JSON.stringify(payload)` **sin cabecera `Content-Type`**, así que se envía como `text/plain`. Esto evita la petición preflight de CORS, que Apps Script no admite. **No añadir `Content-Type: application/json`.**
 
@@ -31,7 +32,7 @@ La hoja los usa para decidir en qué bloque o fila se guarda el movimiento.
 | Inversión | `Resumen inversión` |
 | Gasto → Comida | `COMIDA` |
 | Gasto → Vida diaria | `VIDA DIARIA` |
-| Gasto → Comer fuera | `COMIDAS FUERA` |
+| Gasto → Comidas fuera | `COMIDAS FUERA` |
 | Gasto → Transporte | `TRANSPORTE` |
 | Gasto → Hogar | `HOGAR` |
 | Gasto → Mensualidades | `MENSUALIDADES` |
@@ -42,11 +43,12 @@ La hoja los usa para decidir en qué bloque o fila se guarda el movimiento.
 | Gasto → Ropa | `ROPA` |
 | Gasto → Viajes | `VIAJES` |
 | Gasto → Regalos | `REGALOS` |
+| Gasto → Formación | `FORMACION` |
 | Gasto → Otros | `OTROS` |
 
 La etiqueta visible puede cambiar libremente; el `value` no.
 
-El script tiene su propio catálogo en `MAIN_COMBO` (`constants.gs`), con los mismos `value` más **`FORMACION`**, que la app no ofrece. Hoy solo lo usa el `doGet` a medio hacer (ver más abajo); el cliente no lo lee.
+El catálogo vive en `MAIN_COMBO` (`constants.gs`) y el cliente lo lee con `GET first_load`. La tabla refleja ese catálogo. Para añadir una categoría hay que ponerla en `MAIN_COMBO` y crear su bloque en la hoja.
 
 ## Cómo guarda el servidor (`doPost`)
 
@@ -77,16 +79,27 @@ JSON. Hay dos formas:
 
 **Excepción** (hoja no encontrada o cualquier error de JavaScript, p. ej. pestaña del año inexistente): `{ status: 'error', messsage: "Error: ..." }`, con `messsage` escrito con tres `s` y **sin `ok` ni `error`**. El cliente lo trata como fallo pero muestra el texto `undefined`.
 
-## Lectura (`doGet`, sin terminar)
+## Lectura (`doGet`)
 
-El script tiene un `doGet` que el cliente **no usa**. Lee `token` y `endpoint` de la query string (`?token=…&endpoint=…`):
+El script lee `token` y `endpoint` de la query string (`?token=…&endpoint=…`). El cliente hace el `GET` sin cabeceras, para evitar el preflight de CORS. El token viaja en la URL. Que la respuesta sea legible desde el navegador (CORS) está **(no verificado)**.
 
-- `first_load` → `{ ok: true, data: MAIN_COMBO }`.
-- `data_by_year` → sin implementar: devuelve `{ ok: true }` sin datos.
+- `first_load` → `{ ok: true, data: MAIN_COMBO }`. Lo usa [src/catalogo.ts](../../src/catalogo.ts).
+- `data_by_year` → sin implementar: devuelve `{ ok: true }` sin datos. El cliente no lo usa.
 - Otro valor o token incorrecto → `{ ok: false, message: "..." }` (aquí el error va en `message`, no en `error` como en el POST).
 
-Es el punto de partida natural para el endpoint de lectura que necesita la pantalla de Registros.
+### Formato de `data` en `first_load`
+
+Array de grupos `{ title, data: [{ value, print }] }`. Los `title` son identificadores para el cliente: **renombrarlos en el script deja a la app sin esas opciones**, sin que falle el build.
+
+| `title` | Uso en el cliente |
+|---|---|
+| `Gasto` | Lista de categorías, en ese orden. `value` = `tipoGasto`, `print` = etiqueta |
+| `Ingresos` | `value` del primer elemento = `tipoGasto` de Ingreso. La etiqueta del selector es del cliente |
+| `Ahorro` | `value` del primer elemento = `tipoGasto` de Inversión. La etiqueta del selector es del cliente |
+
+El cliente rechaza la respuesta entera si `ok` no es `true`, si falta alguno de los tres grupos, si alguno está vacío, si un `value` o `print` no es un texto no vacío, o si hay `value` repetidos dentro de un grupo.
 
 ## Almacenamiento local
 
 - `localStorage['api-cuentas-token']`: el token. **No renombrar la clave**, o los usuarios con la app instalada perderán el token guardado.
+- `localStorage['api-cuentas-catalogo']`: el `data` de la última respuesta válida de `first_load`. Si no es válido, se ignora.
