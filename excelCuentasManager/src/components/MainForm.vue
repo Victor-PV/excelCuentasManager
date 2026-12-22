@@ -56,7 +56,7 @@ const categoria = ref('VIDA DIARIA')
 const verTodas = ref(false)
 
 // En pantallas altas caben todas las categorías y no hace falta el botón "Más"
-const consultaAlta = window.matchMedia('(min-height: 790px)')
+const consultaAlta = window.matchMedia('(min-height: 840px)')
 const pantallaAlta = ref(consultaAlta.matches)
 const actualizarAlta = () => { pantallaAlta.value = consultaAlta.matches }
 onMounted(() => consultaAlta.addEventListener('change', actualizarAlta))
@@ -341,6 +341,8 @@ async function confirmarEnvio() {
       </div>
     </dialog>
 
+    <!-- En body, para que se vea aunque se cambie de pantalla mientras se envía -->
+    <Teleport to="body">
     <Transition name="aviso">
       <div v-if="showResult" class="result" :class="resultOk ? 'ok' : 'err'" :role="resultOk ? 'status' : 'alert'">
         <span class="result-icon"><AppIcon :name="resultOk ? 'check' : 'alert'" /></span>
@@ -360,23 +362,17 @@ async function confirmarEnvio() {
         <button type="button" class="result-close" aria-label="Cerrar" @click="cerrarResultado"><AppIcon name="close" /></button>
       </div>
     </Transition>
+    </Teleport>
   </div>
 </template>
 
 <style scoped>
 .app {
-  --brand: #107490;
-  --brand-dark: #095266;
-  --brand-soft: #e6f1f4;
-  --ink: #1a2744;
-  --muted: #5e6b7a;
-  --line: #d0d5dd;
+  flex: 1;
   width: 100%;
   max-width: 480px;
   min-width: 300px;
   margin: 0 auto;
-  min-height: 100vh;
-  min-height: 100dvh;
   padding: env(safe-area-inset-top) 16px 0;
   display: flex;
   flex-direction: column;
@@ -472,12 +468,12 @@ form.enviando {
 /* Barra inferior: cantidad y guardar, siempre al alcance del pulgar */
 .dock {
   position: sticky;
-  bottom: 0;
+  bottom: var(--nav-alto);
   display: flex;
   flex-direction: column;
   gap: 28px; /* separa la cantidad de guardar, para no pulsar el botón sin querer */
   margin: 14px -16px 0;
-  padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
+  padding: 10px 16px 16px;
   background: #ffffff;
   border-top: 1px solid #e3e6eb;
 }
@@ -704,7 +700,7 @@ form.enviando {
 .confirmar {
   width: min(448px, calc(100% - 32px));
   box-sizing: border-box;
-  margin: auto auto calc(84px + env(safe-area-inset-bottom));
+  margin: auto auto calc(84px + var(--nav-alto));
   padding: 20px;
   border: none;
   border-radius: 20px;
@@ -879,10 +875,24 @@ form.enviando {
   }
 }
 
-/* En pantallas grandes no hace falta pegar el formulario abajo */
-@media (min-width: 600px) {
-  .app {
-    min-height: 0;
+/* En pantallas bajas se aprietan los espacios para que quepa todo */
+@media (max-height: 700px) {
+  .section-label {
+    margin: 8px 0 4px;
+  }
+
+  .seg {
+    margin-top: 2px;
+  }
+
+  .dock {
+    gap: 22px;
+    margin-top: 10px;
+    padding: 4px 16px 12px;
+  }
+
+  .grid {
+    grid-auto-rows: minmax(52px, 1fr);
   }
 }
 </style>

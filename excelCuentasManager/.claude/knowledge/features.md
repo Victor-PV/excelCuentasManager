@@ -1,14 +1,21 @@
 # Funcionalidades actuales
 
-Verificado: 2026-12-18 · Código: [src/components/MainForm.vue](../../src/components/MainForm.vue)
+Verificado: 2026-12-19 · Código: [src/components/MainForm.vue](../../src/components/MainForm.vue)
 
-## Registrar un movimiento
+## Pantallas
 
-Es la única pantalla, pensada para usarse con una mano. De arriba abajo:
+Un selector fijo en la parte inferior cambia entre las dos pantallas. Lo escrito en el formulario se conserva al cambiar.
+
+- **Nuevo** (por defecto): el formulario para registrar un movimiento.
+- **Registros**: vacía por ahora. Mostrará los movimientos guardados cuando se decidan su diseño y el endpoint de lectura.
+
+## Registrar un movimiento (Nuevo)
+
+Pensada para usarse con una mano. De arriba abajo:
 
 1. **Tipo**: Gasto (por defecto), Ingreso o Inversión, con un selector segmentado.
 2. **Categoría**, solo si es un gasto. Por defecto, "Vida diaria". Las filas van de abajo arriba: las más usadas quedan abajo, junto al pulgar. Hay 14:
-   - En pantallas altas (790 px o más) se ven todas.
+   - En pantallas altas (840 px o más) se ven todas.
    - En las más bajas se ven 7 y "Más" muestra el resto; al elegir una, la lista se pliega y la elegida sigue a la vista.
 3. **Fecha**: Hoy (por defecto), Ayer u Otra; "Otra" muestra un campo de fecha nativo.
 4. **Concepto**, que es obligatorio.

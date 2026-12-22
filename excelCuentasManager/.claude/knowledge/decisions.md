@@ -2,6 +2,11 @@
 
 Registro breve de decisiones tomadas y su motivo, para no volver a debatirlas. La más reciente va arriba. Formato: fecha · decisión · motivo · alternativas descartadas.
 
+## 2026-12-19 · Dos pantallas con selector inferior
+- **Decisión**: selector deslizante abajo con "Nuevo" y "Registros". Registros se deja vacía.
+- **Motivo**: se quieren consultar los movimientos desde la app, pero el diseño de la lista y el endpoint se decidirán después.
+- **Descartado**: un primer boceto de Registros (totales del mes, filtros y lista por días), que no convenció. No retomarlo sin preguntar.
+
 ## 2026-12-18 · Confirmación antes de enviar
 - **Decisión**: un `<dialog>` nativo resume el movimiento y pide confirmarlo. Sus botones quedan por encima del de guardar, y hay 28 px entre la cantidad y guardar.
 - **Motivo**: era fácil pulsar guardar sin querer, y la app no puede borrar lo ya enviado. Si los botones coincidieran, un doble toque confirmaría solo.

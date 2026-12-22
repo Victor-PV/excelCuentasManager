@@ -1,6 +1,6 @@
 # Arquitectura
 
-Verificado: 2026-12-18
+Verificado: 2026-12-19
 
 ## Piezas
 
@@ -11,8 +11,9 @@ Verificado: 2026-12-18
 | Archivo | Papel |
 |---|---|
 | [src/main.ts](../../src/main.ts) | Monta la app y carga `style.css` |
-| [src/App.vue](../../src/App.vue) | Solo renderiza `MainForm` |
-| [src/components/MainForm.vue](../../src/components/MainForm.vue) | **Toda la lógica y la UI**: estado, catálogo de categorías, cálculo de la fecha, llamada al endpoint y resultado |
+| [src/App.vue](../../src/App.vue) | Marco de la app: selector inferior y cambio entre `MainForm` (Nuevo) y `RegistrosView` (Registros). Usa `v-show` para no perder lo escrito; no hay router |
+| [src/components/RegistrosView.vue](../../src/components/RegistrosView.vue) | Pantalla de registros, vacía: faltan el diseño y el endpoint de lectura |
+| [src/components/MainForm.vue](../../src/components/MainForm.vue) | **Toda la lógica y la UI del alta**: estado, catálogo de categorías, cálculo de la fecha, llamada al endpoint y resultado |
 | [src/components/AppIcon.vue](../../src/components/AppIcon.vue) | Pinta un icono de línea por nombre; hereda color y tamaño del texto |
 | [src/icons.ts](../../src/icons.ts) | Trazos SVG de los iconos y tipo `IconName` |
 | [src/style.css](../../src/style.css) | Base global mínima (tema claro, fuente del sistema, foco) |
@@ -38,4 +39,4 @@ Verificado: 2026-12-18
 | Cambiar qué categorías se ven sin pulsar "Más" | Orden del array `categorias` + `NUM_PRINCIPALES`. Las 4 primeras del array son la fila de abajo, la más cercana al pulgar |
 | Cambiar el endpoint | La constante `ENDPOINT` en MainForm.vue |
 | Añadir o cambiar un icono | `src/icons.ts`, y el campo `icon` de la categoría en MainForm.vue |
-| Colores | Variables CSS `--brand`, `--ink`… en `.app` (estilos de MainForm.vue) |
+| Colores | Variables CSS `--brand`, `--ink`… en `:root` (`src/style.css`), junto a `--nav-alto`, el alto del selector inferior |

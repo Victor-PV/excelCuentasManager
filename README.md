@@ -1,28 +1,28 @@
 # excelCuentasManager
 
-App web para apuntar gastos, ingresos e inversiones en una hoja de Google Sheets desde el móvil. Está pensada para usarse con una mano y se puede instalar como una app (PWA).
+A web app to record expenses, income and investments in a Google Sheets spreadsheet from your phone. It is designed for one-handed use and can be installed as an app (PWA). The interface is in Spanish.
 
-## Qué hace
+## What it does
 
-1. Eliges el tipo (gasto, ingreso o inversión), la categoría, la fecha, el concepto y la cantidad.
-2. Antes de enviar, una ventana te muestra el resumen para que lo confirmes.
-3. El movimiento se guarda en la hoja y la app te avisa de si ha ido bien o ha fallado.
+1. You choose the type (expense, income or investment), the category, the date, the concept and the amount.
+2. Before anything is sent, a window shows you a summary to confirm.
+3. The entry is saved in the spreadsheet, and the app tells you whether it worked or failed.
 
-La app solo añade movimientos. Para consultarlos, editarlos o borrarlos se usa la propia hoja.
+The app only adds entries. To view, edit or delete them, use the spreadsheet itself.
 
-## Cómo funciona
+## How it works
 
 ```
 App (Vue) → Google Apps Script → Google Sheets
 ```
 
-La app no tiene servidor propio: envía cada movimiento a un Google Apps Script, que lo escribe en la hoja. El código de ese script no está en este repositorio.
+The app has no server of its own: it sends each entry to a Google Apps Script, which writes it to the spreadsheet. The code for that script is not in this repository.
 
-Para guardar hace falta un **token de acceso**. Se pide la primera vez, se guarda en el navegador y se puede cambiar desde el botón de ajustes. No lo subas nunca al repositorio.
+You need an **access token** to save entries. The app asks for it the first time, stores it in the browser, and lets you change it from the settings button. Never commit it to the repository.
 
-## Desarrollo
+## Development
 
-Necesitas Node.js (probado con la versión 24). El proyecto está en la subcarpeta `excelCuentasManager`:
+You need Node.js (tested with version 24). The project is in the `excelCuentasManager` subfolder:
 
 ```bash
 cd excelCuentasManager
@@ -30,16 +30,16 @@ npm install
 npm run dev
 ```
 
-| Comando | Qué hace |
+| Command | What it does |
 |---|---|
-| `npm run dev` | Arranca la app en local |
-| `npm run build` | Comprueba los tipos y genera la versión de producción |
-| `npm run deploy` | Compila y publica en GitHub Pages |
+| `npm run dev` | Starts the app locally |
+| `npm run build` | Checks the types and creates the production build |
+| `npm run deploy` | Builds the app and publishes it to GitHub Pages |
 
-> En local también se escribe en la hoja real: si envías un movimiento de prueba, tendrás que borrarlo a mano.
+> Running the app locally also writes to the real spreadsheet: if you send a test entry, you will have to delete it by hand.
 
-Hecha con Vue 3, TypeScript y Vite.
+Built with Vue 3, TypeScript and Vite.
 
-## Más información
+## More information
 
-La documentación detallada está en [`excelCuentasManager/.claude/knowledge`](excelCuentasManager/.claude/knowledge/README.md). Antes de cambiar categorías o datos que se envían, lee [`contracts.md`](excelCuentasManager/.claude/knowledge/contracts.md): la hoja espera unos textos exactos.
+The detailed documentation (in Spanish) is in [`excelCuentasManager/.claude/knowledge`](excelCuentasManager/.claude/knowledge/README.md). Before changing the categories or the data that is sent, read [`contracts.md`](excelCuentasManager/.claude/knowledge/contracts.md): the spreadsheet expects exact texts.
