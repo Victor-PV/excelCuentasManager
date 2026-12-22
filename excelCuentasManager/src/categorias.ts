@@ -17,6 +17,7 @@ const ICONOS = new Map<string, IconName>([
   ['ROPA', 'shirt'],
   ['VIAJES', 'suitcase'],
   ['REGALOS', 'gift'],
+  ['FORMACION', 'graduacion'],
   ['OTROS', 'box']
 ])
 

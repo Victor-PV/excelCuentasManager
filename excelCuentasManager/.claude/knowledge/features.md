@@ -6,7 +6,12 @@ Verificado: 2026-12-22 · Código: [src/components/MainForm.vue](../../src/compo
 
 Un selector fijo en la parte inferior cambia entre las dos pantallas. Lo escrito en el formulario se conserva al cambiar.
 
-También se cambia deslizando en horizontal (dedo o arrastre con el ratón, en [App.vue](../../src/App.vue)): hacia la izquierda va a Registros y hacia la derecha a Nuevo. Cuenta como gesto si recorre al menos 60 px, en menos de 0,8 s y claramente más en horizontal que en vertical. No empieza en campos de texto, en el diálogo de confirmar, en el desplegable del filtro (marcados con `data-no-deslizar`) ni, con el dedo, a menos de 24 px del borde (ahí manda el gesto "atrás" del sistema). No hay animación de arrastre: la pantalla cambia al soltar.
+También se cambia deslizando en horizontal (dedo o arrastre con el ratón, en [App.vue](../../src/App.vue)): hacia la izquierda va a Registros y hacia la derecha a Nuevo, como si estuvieran una al lado de la otra.
+- Tras 10 px se decide la dirección: si va más en vertical, es scroll y no hay gesto.
+- Mientras se arrastra, la pantalla sigue al dedo; hacia un lado sin pantalla se mueve con resistencia (1/4).
+- Al soltar cambia si se ha arrastrado al menos un 30 % del ancho o si ha sido un gesto rápido (≥ 50 px en < 300 ms); si no, vuelve a su sitio.
+- El cambio, también desde la barra inferior, es una transición de 0,3 s: la que sale y la que entra se desplazan juntas, arrancando desde donde quedó el dedo. Sin animaciones si el sistema pide reducir movimiento.
+- No empieza en campos de texto, en el diálogo de confirmar, en el desplegable del filtro (marcados con `data-no-deslizar`) ni, con el dedo, a menos de 24 px del borde (ahí manda el gesto "atrás" del sistema). Con ratón, el clic que sigue a un arrastre se ignora.
 
 - **Nuevo** (por defecto): el formulario para registrar un movimiento.
 - **Registros**: consulta de los movimientos guardados (ver "Consultar movimientos").
