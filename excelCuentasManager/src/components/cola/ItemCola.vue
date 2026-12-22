@@ -74,7 +74,7 @@ function confirmarDescarte() {
 <style scoped>
 li {
   padding: 8px 0 0;
-  border-bottom: 1px solid #e3e6eb;
+  border-bottom: 1px solid var(--line-suave);
 }
 
 .fila,
@@ -123,11 +123,11 @@ li {
 }
 
 .estado.pendiente {
-  color: #7a4b00;
+  color: var(--ambar);
 }
 
 .estado.rechazado {
-  color: #b3261e;
+  color: var(--rojo-error);
 }
 
 .estado.enviando {
@@ -143,7 +143,7 @@ li {
   flex: 1;
   min-width: 0;
   font-size: 0.8rem;
-  color: #b3261e;
+  color: var(--rojo-error);
 }
 
 .acciones button {
@@ -163,7 +163,7 @@ li {
 }
 
 .acciones button.descartar {
-  color: #b3261e;
+  color: var(--rojo-error);
 }
 
 .acciones button:disabled {

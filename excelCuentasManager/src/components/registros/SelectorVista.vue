@@ -39,7 +39,7 @@ const posicion = computed(() => VISTAS.findIndex(v => v.id === vista.value))
   margin-top: 12px;
   padding: 3px;
   border-radius: 12px;
-  background: #f0f2f5;
+  background: var(--carril);
 }
 
 .vistas::before {
@@ -50,8 +50,8 @@ const posicion = computed(() => VISTAS.findIndex(v => v.id === vista.value))
   left: 3px;
   width: calc((100% - 6px) / var(--numero));
   border-radius: 10px;
-  background: #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  background: var(--pastilla);
+  box-shadow: 0 1px 3px var(--sombra-pastilla);
   transform: translateX(calc(var(--posicion) * 100%));
   transition: transform 0.25s ease;
 }

@@ -10,13 +10,13 @@ button {
   border-radius: 12px;
   min-height: 52px;
   padding: 0 14px;
-  background: var(--brand);
-  color: #ffffff;
+  background: var(--brand-fondo);
+  color: var(--sobre-color);
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 .submit:hover {
-  background: var(--brand-dark);
+  background: var(--brand-fondo-activo);
 }

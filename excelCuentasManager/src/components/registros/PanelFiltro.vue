@@ -116,8 +116,8 @@ button {
   flex-direction: column;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 12px 32px rgba(26, 39, 68, 0.2);
+  background: var(--superficie);
+  box-shadow: 0 12px 32px var(--sombra-flotante);
 }
 
 .opciones {
@@ -154,9 +154,9 @@ button {
 }
 
 .opcion[aria-checked='true'] .casilla {
-  border-color: var(--brand);
-  background: var(--brand);
-  color: #ffffff;
+  border-color: var(--brand-fondo);
+  background: var(--brand-fondo);
+  color: var(--sobre-color);
 }
 
 .opcion-icono {
@@ -184,7 +184,7 @@ button {
 hr {
   margin: 4px 0;
   border: none;
-  border-top: 1px solid #e3e6eb;
+  border-top: 1px solid var(--line-suave);
 }
 
 .pie {
@@ -192,7 +192,7 @@ hr {
   justify-content: space-between;
   gap: 8px;
   padding: 6px 8px;
-  border-top: 1px solid #e3e6eb;
+  border-top: 1px solid var(--line-suave);
 }
 
 .pie button {
@@ -205,7 +205,7 @@ hr {
 }
 
 .pie .listo {
-  background: var(--brand);
-  color: #ffffff;
+  background: var(--brand-fondo);
+  color: var(--sobre-color);
 }
 </style>

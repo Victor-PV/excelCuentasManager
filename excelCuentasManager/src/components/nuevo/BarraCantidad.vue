@@ -41,8 +41,8 @@ defineProps<{
   gap: 28px; /* separa la cantidad de guardar, para no pulsar el botón sin querer */
   margin: 14px -16px 0;
   padding: 10px 16px 16px;
-  background: #ffffff;
-  border-top: 1px solid #e3e6eb;
+  background: var(--fondo);
+  border-top: 1px solid var(--line-suave);
 }
 
 /* Cantidad */
@@ -87,7 +87,7 @@ defineProps<{
 
 .eur {
   font-size: 1.4rem;
-  color: #878787;
+  color: var(--tenue);
 }
 
 /* En pantallas bajas se aprietan los espacios para que quepa todo */

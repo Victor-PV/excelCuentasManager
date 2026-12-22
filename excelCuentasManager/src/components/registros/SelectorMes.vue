@@ -52,8 +52,8 @@ const emit = defineEmits<{
   z-index: 4; /* por debajo del desplegable del filtro */
   margin: auto -16px -16px; /* margin-top auto: pegado abajo aunque haya poco contenido */
   padding: 6px 16px;
-  background: #ffffff;
-  border-top: 1px solid #e3e6eb;
+  background: var(--fondo);
+  border-top: 1px solid var(--line-suave);
   font-weight: 600;
 }
 
@@ -69,15 +69,15 @@ const emit = defineEmits<{
   padding: 0 16px;
   border: none;
   border-radius: 22px;
-  background: var(--brand);
-  color: #ffffff;
+  background: var(--brand-fondo);
+  color: var(--sobre-color);
   font-size: 0.9rem;
   font-weight: 600;
-  box-shadow: 0 2px 8px rgba(9, 82, 102, 0.35);
+  box-shadow: 0 2px 8px var(--sombra-boton);
 }
 
 .volver-hoy:active {
-  background: var(--brand-dark);
+  background: var(--brand-fondo-activo);
 }
 
 .flotante-enter-active,

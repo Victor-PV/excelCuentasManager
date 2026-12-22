@@ -8,6 +8,7 @@ import AppIcon from './AppIcon.vue'
 import AvisoFallo from './AvisoFallo.vue'
 import FranjaPendientes from './cola/FranjaPendientes.vue'
 import BarraCantidad from './nuevo/BarraCantidad.vue'
+import CampoConcepto from './nuevo/CampoConcepto.vue'
 import DialogoConfirmar from './nuevo/DialogoConfirmar.vue'
 import PanelAjustes from './nuevo/PanelAjustes.vue'
 import RejillaCategorias from './nuevo/RejillaCategorias.vue'
@@ -16,10 +17,12 @@ import SelectorTipo from './nuevo/SelectorTipo.vue'
 import TarjetaResultado from './nuevo/TarjetaResultado.vue'
 import { catalogoActual, type Catalogo } from '../catalogo'
 import { iconoGasto } from '../categorias'
+import { anotarConcepto } from '../conceptos'
 import { useCatalogoRemoto } from '../composables/useCatalogoRemoto'
 import { useCola } from '../composables/useCola'
 import { useEnvio } from '../composables/useEnvio'
 import { useResultado } from '../composables/useResultado'
+import { useTema } from '../composables/useTema'
 import { useToken } from '../composables/useToken'
 import { MESES } from '../config'
 import type { MovimientoEnvio } from '../envio'
@@ -43,6 +46,9 @@ const emit = defineEmits<{
 
 // Solo para volver a medir las categorías cuando aparece o desaparece la franja de pendientes
 const { cola } = useCola()
+
+// ---- Tema claro / oscuro ----
+const { tema, alternarTema } = useTema()
 
 // ---- Lo que se rellena ----
 // Vive aquí, y no en cada bloque, para montar el envío y para vaciar solo lo que toca al guardar
@@ -94,6 +100,10 @@ const {
 // Categoría con su nombre e icono de la app, si se reconoce
 const categoriaGuardada = computed(() => categorias.value.find(c => c.value === resultTipoGasto.value))
 
+// Lo que se apuntará en las sugerencias si el movimiento queda guardado. null si el concepto se
+// dejó vacío: el nombre por defecto no se apunta (aunque escrito a mano sí)
+let porApuntar: { texto: string; tipoGasto: string } | null = null
+
 const confirmacion = ref<InstanceType<typeof DialogoConfirmar> | null>(null)
 const { loading, pendiente, pedirConfirmacion, confirmarEnvio } = useEnvio({
   resultado,
@@ -101,6 +111,9 @@ const { loading, pendiente, pedirConfirmacion, confirmarEnvio } = useEnvio({
   cerrarDialogo: () => confirmacion.value?.cerrar(),
   // Se conservan tipo, categoría y fecha para apuntar varios seguidos
   alGuardar: () => {
+    // Una vez por movimiento, en la hoja o en la cola; los reenvíos de la cola no pasan por aquí
+    if (porApuntar) anotarConcepto(porApuntar.texto, porApuntar.tipoGasto)
+    porApuntar = null
     concepto.value = ''
     cantidadTexto.value = ''
   }
@@ -116,6 +129,13 @@ function aplicarCatalogo(nuevo: Catalogo) {
   if (pendiente.value && !validos.includes(pendiente.value.tipoGasto)) confirmacion.value?.cerrar()
 }
 const { avisoCatalogo, cargandoCatalogo, cargarCatalogo } = useCatalogoRemoto(token, aplicarCatalogo)
+
+// Al elegir una sugerencia. Ingreso e Inversión no tienen categoría, y una que ya no existe se ignora
+function elegirSugerencia(value: string) {
+  if (tipo.value !== 'gasto' || !catalogo.value.gastos.some(g => g.value === value)) return
+  categoria.value = value
+  verTodas.value = false // como al elegirla en la rejilla: plegada, se ve la elegida
+}
 
 // Valida y pide confirmación; no envía nada
 function handleSubmit() {
@@ -140,6 +160,8 @@ function handleSubmit() {
     cantidad
   }
 
+  const escrito = concepto.value.trim()
+  porApuntar = escrito ? { texto: escrito, tipoGasto: payload.tipoGasto } : null
   pedirConfirmacion(payload, fecha)
 }
 </script>
@@ -148,7 +170,15 @@ function handleSubmit() {
   <div class="app">
     <header class="top">
       <h2>Gestor gastos</h2>
-      <button type="button" class="icon-btn" aria-label="Ajustes" @click="toggleAjustes"><AppIcon name="settings" /></button>
+      <div class="acciones">
+        <button
+          type="button"
+          class="icon-btn"
+          :aria-label="tema === 'oscuro' ? 'Activar modo claro' : 'Activar modo oscuro'"
+          @click="alternarTema"
+        ><AppIcon :name="tema === 'oscuro' ? 'sun' : 'moon'" /></button>
+        <button type="button" class="icon-btn" aria-label="Ajustes" @click="toggleAjustes"><AppIcon name="settings" /></button>
+      </div>
     </header>
 
     <PanelAjustes v-if="showAjustes" v-model="tokenInput" :sin-token="!token" @guardar="guardarToken" />
@@ -172,9 +202,7 @@ function handleSubmit() {
 
         <SelectorFecha v-model:modo="modoFecha" v-model:fecha="fechaOtra" :abajo="tipo !== 'gasto'" />
 
-        <label for="concepto" class="section-label">Concepto</label>
-        <!-- Sin "required": vacío se guarda con el nombre de la categoría (el placeholder) -->
-        <input id="concepto" v-model="concepto" type="text" class="text-input" :placeholder="conceptoPorDefecto" />
+        <CampoConcepto v-model="concepto" :tipo="tipo" :placeholder="conceptoPorDefecto" @elegir="elegirSugerencia" />
 
         <BarraCantidad v-model="cantidadTexto" :texto-boton="textoBoton" />
       </fieldset>
@@ -208,7 +236,6 @@ function handleSubmit() {
 </template>
 
 <style scoped src="../estilos/botones.css"></style>
-<style scoped src="../estilos/campos.css"></style>
 
 <style scoped>
 .app {
@@ -223,7 +250,7 @@ function handleSubmit() {
   box-sizing: border-box;
   text-align: left;
   color: var(--ink);
-  background: #ffffff;
+  background: var(--fondo);
 }
 
 .top {
@@ -247,13 +274,17 @@ form {
   font-weight: 600;
 }
 
+.acciones {
+  display: flex;
+  margin-right: -11px;
+}
+
 .icon-btn {
   color: var(--brand);
   cursor: pointer;
   background: none;
   border: none;
   padding: 11px;
-  margin-right: -11px;
   font-size: 1.4rem;
   line-height: 1;
 }
@@ -265,10 +296,5 @@ fieldset {
 
 form.enviando {
   opacity: 0.6;
-}
-
-.text-input {
-  width: 100%;
-  scroll-margin-bottom: 220px; /* que la barra inferior no lo tape al enfocarlo */
 }
 </style>

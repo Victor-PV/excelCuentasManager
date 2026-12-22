@@ -14,9 +14,9 @@
   justify-content: center;
   min-height: 64px;
   padding: 6px 2px;
-  border: 1px solid #e3e6eb;
+  border: 1px solid var(--line-suave);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--superficie);
   /* Los botones ya traen estos dos; las tarjetas del año no son botones */
   line-height: normal;
   text-align: center;

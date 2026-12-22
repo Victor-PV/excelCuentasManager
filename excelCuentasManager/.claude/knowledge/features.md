@@ -11,7 +11,7 @@ También se cambia deslizando en horizontal (dedo o arrastre con el ratón, en [
 - Mientras se arrastra, la pantalla sigue al dedo; hacia un lado sin pantalla se mueve con resistencia (1/4).
 - Al soltar cambia si se ha arrastrado al menos un 30 % del ancho o si ha sido un gesto rápido (≥ 50 px en < 300 ms); si no, vuelve a su sitio.
 - El cambio, también desde la barra inferior, es una transición de 0,3 s: la que sale y la que entra se desplazan juntas, arrancando desde donde quedó el dedo. Sin animaciones si el sistema pide reducir movimiento.
-- No empieza en campos de texto, en el diálogo de confirmar, en el desplegable del filtro (marcados con `data-no-deslizar`) ni, con el dedo, a menos de 24 px del borde (ahí manda el gesto "atrás" del sistema). Con ratón, el clic que sigue a un arrastre se ignora.
+- No empieza en campos de texto, en el diálogo de confirmar, en el desplegable del filtro ni en el de conceptos (marcados con `data-no-deslizar`) ni, con el dedo, a menos de 24 px del borde (ahí manda el gesto "atrás" del sistema). Con ratón, el clic que sigue a un arrastre se ignora.
 
 - **Nuevo** (por defecto): el formulario para registrar un movimiento.
 - **Registros**: consulta de los movimientos guardados (ver "Consultar movimientos").
@@ -27,7 +27,7 @@ Pensada para usarse con una mano. De arriba abajo:
    - Si no caben, se ven 7 y "Más" muestra el resto; al elegir una, la lista se pliega y la elegida sigue a la vista.
    - El alto de la app sale de `window.innerHeight` (variable `--alto-ventana`, fijada en main.ts), no solo de `100dvh`.
 3. **Fecha**: Hoy (por defecto), Ayer u Otra; "Otra" muestra un campo de fecha nativo.
-4. **Concepto**, opcional. Si se deja vacío se guarda el nombre de la categoría (en Ingreso/Inversión, "Ingreso"/"Inversión"), que es también el placeholder del campo.
+4. **Concepto**, opcional. Si se deja vacío se guarda el nombre de la categoría (en Ingreso/Inversión, "Ingreso"/"Inversión"), que es también el placeholder del campo. Al escribir sugiere conceptos ya usados (ver "Sugerencias de concepto").
 5. **Barra inferior fija**, al alcance del pulgar:
    - **Cantidad** en euros. Acepta coma o punto decimal y se redondea a 2 decimales. Tiene que ser mayor que 0.
    - **Botón "Guardar gasto / ingreso / inversión"**.
@@ -43,6 +43,15 @@ Tras confirmar:
 Los importes se ven siempre con punto de miles y dos decimales ("1.450,00 €"), en Nuevo y en Registros.
 - Si se ha guardado (en la hoja o en el móvil), se vacían la cantidad y el concepto; el tipo, la fecha y la categoría se mantienen para apuntar varios seguidos.
 - Mientras se envía, el formulario queda deshabilitado.
+
+## Sugerencias de concepto
+
+- Desde 2 letras, el campo Concepto despliega hacia arriba hasta 5 conceptos ya usados del tipo elegido, por subcadena y sin distinguir mayúsculas, tildes ni espacios (la ñ es letra propia), con la coincidencia resaltada. Los más usados, y a igualdad los más recientes, quedan abajo, junto al campo.
+- Elegir uno rellena el concepto y, en un gasto, su categoría (si sigue existiendo). No cambia cantidad ni fecha, ni envía nada.
+- La ✕ de cada uno lo quita de la lista. Con teclado: flechas para moverse, Enter para elegir, Supr para quitar y Escape para cerrar.
+- Se apunta un concepto cuando el movimiento queda en la hoja o en la cola; no si se rechaza ni si se dejó vacío.
+- La primera vez que Registros descarga bien el año actual, se añaden sus conceptos (en enero, también los del año anterior). Solo una vez.
+- La lista es de cada dispositivo, con un máximo de 500.
 
 ## Guardar sin conexión (cola)
 
@@ -120,8 +129,13 @@ Datos: se pide el año entero; cambiar de mes dentro del año no hace peticiones
 - Si no hay token guardado, Ajustes se abre automáticamente y no se puede enviar.
 - El token se guarda en el navegador (`localStorage`) y se envía con cada movimiento y al pedir el catálogo.
 
+## Modo oscuro
+
+- En la cabecera de Nuevo, a la izquierda de Ajustes, un botón cambia entre claro y oscuro: enseña una luna en claro y un sol en oscuro. Vale para toda la app.
+- La primera vez se sigue el tema del sistema, también si cambia con la app abierta. En cuanto se pulsa el botón, la elección se recuerda en el móvil y el sistema deja de influir. Si no se puede guardar, vale hasta cerrar la app.
+- El tema se aplica antes de pintar, sin destello blanco.
+
 ## Lo que la app NO hace (hoy)
 
 - No edita ni borra movimientos: eso se hace en la hoja de cálculo.
 - No funciona del todo sin conexión: el catálogo y los movimientos ya consultados se ven gracias a las copias guardadas y lo apuntado se queda en una cola, pero no se envía nada con la app cerrada.
-- No tiene modo oscuro: siempre usa el tema claro, por decisión de diseño (ver [decisions.md](decisions.md)).

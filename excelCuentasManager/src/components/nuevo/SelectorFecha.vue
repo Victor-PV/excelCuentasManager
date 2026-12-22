@@ -44,7 +44,7 @@ defineProps<{
   align-items: center;
   gap: 5px;
   border: 1px solid var(--line);
-  background: #ffffff;
+  background: var(--superficie);
   border-radius: 999px;
   min-height: 44px;
   padding: 0 18px;
@@ -55,7 +55,7 @@ defineProps<{
 .chip.on {
   border-color: var(--brand);
   background: var(--brand-soft);
-  color: #0b5468;
+  color: var(--brand-soft-texto);
   font-weight: 600;
 }
 </style>

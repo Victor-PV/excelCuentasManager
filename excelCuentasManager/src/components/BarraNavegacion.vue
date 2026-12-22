@@ -52,8 +52,8 @@ const activa = computed(() => pantallas.findIndex(p => p.id === props.pantalla))
   margin: 0 auto;
   padding: 5px 16px 0;
   box-sizing: border-box;
-  background: #ffffff;
-  border-top: 1px solid #e3e6eb;
+  background: var(--fondo);
+  border-top: 1px solid var(--line-suave);
 }
 
 .selector {
@@ -61,7 +61,7 @@ const activa = computed(() => pantallas.findIndex(p => p.id === props.pantalla))
   display: flex;
   padding: 3px;
   border-radius: 14px;
-  background: #f0f2f5;
+  background: var(--carril);
 }
 
 /* Pastilla que se desliza bajo la pantalla activa. Mide lo que un botón (el 6px es el padding) */
@@ -73,7 +73,7 @@ const activa = computed(() => pantallas.findIndex(p => p.id === props.pantalla))
   left: 3px;
   width: calc((100% - 6px) / var(--total));
   border-radius: 11px;
-  background: var(--brand);
+  background: var(--brand-fondo);
   transform: translateX(calc(var(--activa) * 100%));
   transition: transform 0.25s ease;
 }
@@ -102,7 +102,7 @@ const activa = computed(() => pantallas.findIndex(p => p.id === props.pantalla))
 }
 
 .selector button.on {
-  color: #ffffff;
+  color: var(--sobre-color);
 }
 
 .nav-icono {
@@ -123,10 +123,10 @@ const activa = computed(() => pantallas.findIndex(p => p.id === props.pantalla))
   height: 16px;
   padding: 0 3px;
   box-sizing: border-box;
-  border: 1px solid #ffffff;
+  border: 1px solid var(--fondo);
   border-radius: 8px;
-  background: #c62828;
-  color: #ffffff;
+  background: var(--insignia-fondo);
+  color: var(--sobre-color);
   font-size: 0.65rem;
   line-height: 14px;
   text-align: center;

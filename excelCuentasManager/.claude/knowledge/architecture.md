@@ -39,14 +39,17 @@ Cada archivo empieza con un comentario que explica para qué sirve.
 | [src/components/nuevo/SelectorTipo.vue](../../src/components/nuevo/SelectorTipo.vue) | Gasto / Ingreso / Inversión |
 | [src/components/nuevo/RejillaCategorias.vue](../../src/components/nuevo/RejillaCategorias.vue) | Categorías y botón "Más" |
 | [src/components/nuevo/SelectorFecha.vue](../../src/components/nuevo/SelectorFecha.vue) | Hoy / Ayer / Otra |
+| [src/components/nuevo/CampoConcepto.vue](../../src/components/nuevo/CampoConcepto.vue) | Campo Concepto y su desplegable de sugerencias |
 | [src/components/nuevo/BarraCantidad.vue](../../src/components/nuevo/BarraCantidad.vue) | Cantidad y botón de guardar |
 | [src/components/nuevo/DialogoConfirmar.vue](../../src/components/nuevo/DialogoConfirmar.vue) | Confirmación antes de enviar |
 | [src/components/nuevo/TarjetaResultado.vue](../../src/components/nuevo/TarjetaResultado.vue) | Tarjeta de éxito, error o "Guardado en el móvil". Va con `Teleport` a `body`: sigue visible si se cambia de pantalla mientras se muestra |
 | [src/formulario.ts](../../src/formulario.ts) | Tipos de movimiento, fecha elegida y lectura de la cantidad |
+| [src/conceptos.ts](../../src/conceptos.ts) | Lista de conceptos usados: apuntar (desde MainForm, al guardar), borrar, relleno inicial (desde useRegistros) y sugerir |
 | [src/composables/useToken.ts](../../src/composables/useToken.ts) | Token y apertura de Ajustes |
 | [src/composables/useCatalogoRemoto.ts](../../src/composables/useCatalogoRemoto.ts) | Descarga del catálogo y su aviso |
 | [src/composables/useEnvio.ts](../../src/composables/useEnvio.ts) | Confirmación, envío desde el formulario y copia en la cola mientras dura |
 | [src/composables/useResultado.ts](../../src/composables/useResultado.ts) | Datos de la tarjeta de resultado |
+| [src/composables/useTema.ts](../../src/composables/useTema.ts) | Tema claro u oscuro: botón, elección guardada, tema del sistema y meta `theme-color` |
 
 ### Envío y cola sin conexión
 
@@ -97,8 +100,8 @@ Cada archivo empieza con un comentario que explica para qué sirve.
 | [src/categorias.ts](../../src/categorias.ts) | Nombre, icono y clase de cada `tipoGasto` |
 | [src/components/AvisoFallo.vue](../../src/components/AvisoFallo.vue) | Franja ámbar con "Reintentar" |
 | [src/components/AppIcon.vue](../../src/components/AppIcon.vue) / [src/icons.ts](../../src/icons.ts) | Iconos de línea |
-| [src/style.css](../../src/style.css) | Colores y estilos globales |
-| [vite.config.ts](../../vite.config.ts) / [index.html](../../index.html) | `base`, manifest PWA y metas |
+| [src/style.css](../../src/style.css) | Todas las variables de color (claro y oscuro) y estilos globales |
+| [vite.config.ts](../../vite.config.ts) / [index.html](../../index.html) | `base`, manifest PWA y metas; `index.html` aplica además el tema antes de pintar |
 
 ## Flujo de un envío
 
@@ -109,7 +112,7 @@ Cada archivo empieza con un comentario que explica para qué sirve.
 3. Calcula la fecha (Hoy/Ayer/Otra) y la descompone en `anio`, `mes` (abreviatura) y `dia`.
 4. Calcula `tipoGasto`: si es un gasto, el `value` de la categoría; si no, el que da el catálogo.
 5. Abre el diálogo de confirmación.
-6. Al confirmar, se guarda en la cola (marcado como "en directo", para que ninguna tanda lo coja) y, si hay red, `enviarMovimiento` (envio.ts). `ok` → se quita de la cola, tarjeta verde y se vacía la cola; `rechazado` → se quita de la cola, tarjeta roja y el formulario se conserva; `fallo` o sin red → se queda como pendiente, tarjeta azul (ver [contracts.md](contracts.md)).
+6. Al confirmar, se guarda en la cola (marcado como "en directo", para que ninguna tanda lo coja) y, si hay red, `enviarMovimiento` (envio.ts). `ok` → se quita de la cola, tarjeta verde y se vacía la cola; `rechazado` → se quita de la cola, tarjeta roja y el formulario se conserva; `fallo` o sin red → se queda como pendiente, tarjeta azul (ver [contracts.md](contracts.md)). Si queda en la hoja o en la cola, MainForm apunta el concepto escrito (conceptos.ts).
 
 ## Recetas para cambios típicos
 
@@ -144,7 +147,7 @@ El ejemplo a copiar es Pendientes. El deslizamiento, el sentido de la transició
 3. Si no es una vista del mes, revisar ahí las condiciones `vista === 'anio'` (tarjetas y computed `soloAnio`, que gobierna flechas, selector y botón de abajo; la búsqueda también lo activa).
 
 ### Cambiar colores
-Variables `--brand`, `--ink`… en `:root` de [style.css](../../src/style.css). Hay tonos escritos a mano (grises `#f0f2f5` y `#e3e6eb`, verde y rojo de la tarjeta de resultado, ámbar de [AvisoFallo.vue](../../src/components/AvisoFallo.vue)): buscarlos en `src/`.
+Todos están en [style.css](../../src/style.css), con nombre por su papel: en `:root` el tema claro y en `:root[data-tema='oscuro']` el oscuro (el `--velo` de los diálogos, en `::backdrop`). No escribir colores literales en los `.vue` ni en `src/estilos/`; un color nuevo necesita los dos valores. Texto o icono de marca: `--brand`; relleno con texto blanco: `--brand-fondo`. El fondo oscuro `#121619` está repetido en [index.html](../../index.html) y [useTema.ts](../../src/composables/useTema.ts).
 
 ### Cambiar el formato de los importes
 Todo pasa por [formato.ts](../../src/formato.ts): `euros()` en Registros y `importe()` en la confirmación y la tarjeta de resultado. No formatear importes con `toLocaleString`/`Intl` en otros sitios, o volverán a salir sin punto de miles con 4 cifras.

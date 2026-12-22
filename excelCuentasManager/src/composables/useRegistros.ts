@@ -1,7 +1,8 @@
 // Estado de la pantalla Registros: mes mostrado y movimientos del año (copia guardada y
 // descarga). La petición y la validación están en registros.ts.
 import { computed, ref, shallowRef, watch } from 'vue'
-import type { FalloCatalogo } from '../catalogo'
+import { catalogoActual, type FalloCatalogo } from '../catalogo'
+import { rellenarConceptos } from '../conceptos'
 import { CLAVE_TOKEN, ENDPOINT } from '../config'
 import { descargarRegistros, leerRegistrosGuardados, type Movimiento } from '../registros'
 
@@ -35,6 +36,27 @@ export function useRegistros(activa: () => boolean) {
   const memoria = new Map<number, Movimiento[]>() // lo descargado en esta sesión
   let peticion = 0 // número de la última petición; las respuestas de números anteriores no se pintan
 
+  // Años que el servidor ha dicho que no puede dar (p. ej. no existe la pestaña)
+  const rechazados = new Set<number>()
+
+  // Relleno inicial de las sugerencias de concepto (conceptos.ts, que lo hace una sola vez). Usa solo
+  // lo descargado, nunca las copias guardadas, y solo el año actual; en enero, también el anterior.
+  // En enero espera a tener los dos (o a que el anterior no exista): si este falla por red, no se
+  // rellena nada y se intenta en la siguiente entrada
+  function rellenarSugerencias() {
+    const hoy = new Date()
+    const actual = hoy.getFullYear()
+    const delActual = memoria.get(actual)
+    if (!delActual) return
+    const anios = [{ anio: actual, movimientos: delActual }]
+    if (hoy.getMonth() === 0) {
+      const delPrevio = memoria.get(actual - 1)
+      if (delPrevio) anios.push({ anio: actual - 1, movimientos: delPrevio })
+      else if (!rechazados.has(actual - 1)) return
+    }
+    rellenarConceptos(anios, catalogoActual.value)
+  }
+
   // Mientras llega la respuesta se sigue viendo la copia
   async function descargar() {
     // El token se lee cada vez: se puede haber guardado en Ajustes después de crear la pantalla
@@ -47,7 +69,10 @@ export function useRegistros(activa: () => boolean) {
     cargando.value = true
 
     const resultado = await descargarRegistros(ENDPOINT, token, pedido)
-    if (resultado.ok) memoria.set(pedido, resultado.movimientos)
+    if (resultado.ok) {
+      memoria.set(pedido, resultado.movimientos)
+      rellenarSugerencias() // aunque ya se muestre otro año: los datos son buenos
+    }
     // Ya hay una petición más nueva o se muestra otro año: pintar esta respuesta enseñaría
     // datos de un año equivocado
     if (id !== peticion) return
@@ -83,10 +108,13 @@ export function useRegistros(activa: () => boolean) {
     if (!token || yaPedidos.has(previo) || enCamino.has(previo)) return
     yaPedidos.add(previo)
     enCamino.add(previo)
+    rechazados.delete(previo) // se vuelve a preguntar
 
     const resultado = await descargarRegistros(ENDPOINT, token, previo)
     enCamino.delete(previo)
     if (resultado.ok) memoria.set(previo, resultado.movimientos)
+    else if (resultado.motivo === 'servidor') rechazados.add(previo)
+    rellenarSugerencias()
     // Ya se muestra otro año: pintar esta respuesta compararía con un año equivocado
     if (previo !== anio.value - 1) return
 

@@ -56,7 +56,7 @@ onMounted(() => campo.value?.focus())
   /* Ocupa también el margen de la pantalla, para que al pegarse arriba no asomen los resultados */
   margin: calc(-8px - env(safe-area-inset-top)) -16px 0;
   padding: calc(8px + env(safe-area-inset-top)) 16px 6px;
-  background: #ffffff;
+  background: var(--fondo);
 }
 
 input {
@@ -67,7 +67,7 @@ input {
   padding: 0 14px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--superficie);
   color: var(--ink);
   font-family: inherit;
   font-size: 16px; /* con menos, iOS amplía la página al enfocar */

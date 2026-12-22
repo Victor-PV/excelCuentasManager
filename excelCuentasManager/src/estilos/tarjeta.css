@@ -24,7 +24,7 @@
   gap: 5px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--etiqueta-fondo);
   font-size: 0.85rem;
   font-weight: 600;
 }

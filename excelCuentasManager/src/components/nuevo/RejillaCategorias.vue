@@ -128,8 +128,8 @@ function elegirCategoria(value: string) {
 }
 
 .cat {
-  border: 1px solid #e3e6eb;
-  background: #ffffff;
+  border: 1px solid var(--line-suave);
+  background: var(--superficie);
   border-radius: 10px;
   padding: 6px 2px;
   display: flex;
@@ -160,13 +160,13 @@ function elegirCategoria(value: string) {
 }
 
 .cat.on {
-  background: var(--brand);
-  border-color: var(--brand);
-  color: #ffffff;
+  background: var(--brand-fondo);
+  border-color: var(--brand-fondo);
+  color: var(--sobre-color);
 }
 
 .cat.on .cat-icon {
-  color: #ffffff;
+  color: var(--sobre-color);
 }
 
 /* En pantallas bajas se aprietan los espacios para que quepa todo */

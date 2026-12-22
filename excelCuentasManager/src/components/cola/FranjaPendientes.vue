@@ -41,7 +41,7 @@ const texto = computed(() => {
   padding: 0 4px 0 10px;
   border-radius: 8px;
   background: var(--brand-soft);
-  color: #0b5468;
+  color: var(--brand-soft-texto);
   font-size: 0.8rem;
 }
 

@@ -13,6 +13,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta charset="UTF-8" />
     <title>Gastos</title>
+    <!-- Fondo oscuro desde el primer pintado, aunque el CSS de la app aún no haya cargado -->
+    <style>
+      html[data-tema='oscuro'] {
+        color-scheme: dark;
+        background-color: #121619;
+      }
+    </style>
+    <!-- Tema antes del primer pintado: el elegido o, si no hay, el del sistema. La clave y el color
+         deben coincidir con src/composables/useTema.ts -->
+    <script>
+      ;(function () {
+        var tema = null
+        try {
+          tema = localStorage.getItem('api-cuentas-tema')
+        } catch (e) {}
+        if (tema !== 'claro' && tema !== 'oscuro') {
+          tema = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro'
+        }
+        document.documentElement.setAttribute('data-tema', tema)
+        if (tema === 'oscuro') {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#121619')
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="app"></div>

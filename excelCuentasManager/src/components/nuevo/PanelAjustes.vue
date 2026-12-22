@@ -56,7 +56,7 @@ const verToken = ref(false)
 <style scoped>
 /* Ajustes */
 .ajustes {
-  background: #f4f6f8;
+  background: var(--panel);
   border-radius: 10px;
   padding: 12px;
   margin: 8px 0;
@@ -115,8 +115,8 @@ const verToken = ref(false)
   border: none;
   border-radius: 8px;
   padding: 0 14px;
-  background: var(--brand);
-  color: #ffffff;
+  background: var(--brand-fondo);
+  color: var(--sobre-color);
   font-weight: 600;
   cursor: pointer;
 }

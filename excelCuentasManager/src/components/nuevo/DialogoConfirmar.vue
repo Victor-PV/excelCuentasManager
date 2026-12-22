@@ -67,9 +67,9 @@ defineExpose({
   padding: 20px;
   border: none;
   border-radius: 20px;
-  background: #ffffff;
+  background: var(--superficie);
   color: var(--ink);
-  box-shadow: 0 12px 32px rgba(26, 39, 68, 0.3);
+  box-shadow: 0 12px 32px var(--sombra-dialogo);
 }
 
 .confirmar[open] {
@@ -78,7 +78,7 @@ defineExpose({
 }
 
 .confirmar::backdrop {
-  background: rgba(26, 39, 68, 0.45);
+  background: var(--velo);
 }
 
 .confirmar h3 {
@@ -90,7 +90,7 @@ defineExpose({
 
 .confirmar .tag {
   background: var(--brand-soft);
-  color: #0b5468;
+  color: var(--brand-soft-texto);
 }
 
 .confirmar-botones {
@@ -107,7 +107,7 @@ defineExpose({
   min-height: 52px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--superficie);
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;

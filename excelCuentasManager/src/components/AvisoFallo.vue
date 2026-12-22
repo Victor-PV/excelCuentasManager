@@ -30,8 +30,8 @@ const emit = defineEmits<{
   gap: 8px;
   padding: 6px 10px;
   border-radius: 8px;
-  background: #fff6e5;
-  color: #7a4b00;
+  background: var(--ambar-suave);
+  color: var(--ambar);
   font-size: 0.8rem;
 }
 
