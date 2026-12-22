@@ -1,12 +1,15 @@
-// Catálogo de tipos y categorías: lo sirve el Apps Script (GET first_load),
-// se guarda la última respuesta buena y hay una reserva si no hay ninguna.
+// Catálogo de tipos y categorías. Lo sirve el Apps Script (GET first_load); se guarda en
+// localStorage la última respuesta buena y hay una lista de reserva si no hay ninguna.
+// Las pantallas leen `catalogoActual`; MainForm lo actualiza (composables/useCatalogoRemoto.ts).
 import { shallowRef } from 'vue'
 
+/** Una categoría tal como la envía el Apps Script. */
 export interface Opcion {
   value: string // texto exacto que se envía como "tipoGasto"
   print: string // texto visible
 }
 
+/** Catálogo ya validado: "tipoGasto" de ingreso e inversión y categorías de gasto (nunca vacías). */
 export interface Catalogo {
   ingreso: string
   inversion: string
@@ -15,7 +18,7 @@ export interface Catalogo {
 
 const CLAVE_CACHE = 'api-cuentas-catalogo'
 
-// Solo se usa si no hay copia guardada. La fuente principal es el backend
+/** Solo se usa si no hay copia guardada. La fuente principal es el backend. */
 export const CATALOGO_RESERVA: Catalogo = {
   ingreso: 'Resumen ingresos',
   inversion: 'Resumen inversión',
@@ -37,6 +40,7 @@ export const CATALOGO_RESERVA: Catalogo = {
   ]
 }
 
+/** Comprueba que un dato desconocido es un objeto (o array) y no null. También lo usa registros.ts. */
 export function esObjeto(x: unknown): x is Record<string, unknown> {
   return typeof x === 'object' && x !== null
 }
@@ -68,6 +72,10 @@ function parsearCatalogo(data: unknown): Catalogo | null {
   return { ingreso: ingresos[0].value, inversion: ahorro[0].value, gastos }
 }
 
+/**
+ * Lee la última copia buena del catálogo (localStorage).
+ * @returns el catálogo, o null si no hay copia o no es válida
+ */
 export function leerCatalogoGuardado(): Catalogo | null {
   try {
     return parsearCatalogo(JSON.parse(localStorage.getItem(CLAVE_CACHE) ?? 'null'))
@@ -76,7 +84,11 @@ export function leerCatalogoGuardado(): Catalogo | null {
   }
 }
 
-// Catálogo en uso, compartido por las pantallas. Lo actualiza MainForm
+/**
+ * Catálogo en uso, compartido por las dos pantallas. Al cargar la app sale de la copia guardada
+ * o de la reserva. Es un shallowRef: para que la interfaz se entere hay que asignar `.value`
+ * entero, no modificar lo de dentro.
+ */
 export const catalogoActual = shallowRef<Catalogo>(leerCatalogoGuardado() ?? CATALOGO_RESERVA)
 
 // Por qué no se ha podido actualizar el catálogo
@@ -88,9 +100,16 @@ export type FalloCatalogo =
   | { motivo: 'servidor'; mensaje: string }
   | { motivo: 'formato' }
 
-export type ResultadoCatalogo = { ok: true; catalogo: Catalogo } | ({ ok: false } & FalloCatalogo)
+/** Resultado de una descarga: el catálogo nuevo o el motivo del fallo. */
+export type ResultadoCatalogo ={ ok: true; catalogo: Catalogo } | ({ ok: false } & FalloCatalogo)
 
-// Si falla, no toca la copia guardada
+/**
+ * Pide el catálogo al Apps Script. Nunca lanza excepciones.
+ * Efectos: un GET a la red (el token viaja en la URL) y, si la respuesta es válida, guarda la
+ * copia en localStorage. Si falla, no toca la copia guardada.
+ * @param endpoint URL del script
+ * @param token token del usuario
+ */
 export async function descargarCatalogo(endpoint: string, token: string): Promise<ResultadoCatalogo> {
   const params = new URLSearchParams({ endpoint: 'first_load', token })
   let res: Response

@@ -1,12 +1,16 @@
 <script setup lang="ts">
+// Lista de movimientos del mes agrupados por día, lo más reciente arriba, con el total de gastos
+// de cada día. Recibe los movimientos ya filtrados.
 import { computed } from 'vue'
-import AppIcon from './AppIcon.vue'
-import { euros, sumar, type MovimientoVista } from '../registros'
+import AppIcon from '../AppIcon.vue'
+import { euros, sumar, type MovimientoVista } from '../../registros'
 
 const props = defineProps<{
+  /** Movimientos a mostrar, todos del mismo mes. */
   movimientos: MovimientoVista[]
+  /** Año y mes (0-11) mostrados; sirven para saber el día de la semana. */
   anio: number
-  mes: number // 0-11
+  mes: number
 }>()
 
 // "Jueves 18"; si el día no existe en el mes, solo el número
@@ -33,6 +37,7 @@ const grupos = computed(() => {
       return {
         dia,
         titulo: tituloDia(dia),
+        // Dentro del día, al revés que en la hoja: lo último apuntado arriba
         filas: [...lista].reverse(),
         gastos: gastos.length ? sumar(gastos) : null
       }

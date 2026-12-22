@@ -1,7 +1,12 @@
 <script setup lang="ts">
+// Pinta un icono de línea por su nombre. Mide 1em y hereda el color: el tamaño y el color se
+// cambian con font-size y color desde quien lo usa. Es decorativo (aria-hidden).
 import { icons, type IconName } from '../icons'
 
-defineProps<{ name: IconName }>()
+defineProps<{
+  /** Nombre del icono (una clave de `icons` en icons.ts). */
+  name: IconName
+}>()
 </script>
 
 <template>

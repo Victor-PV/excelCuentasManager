@@ -1,0 +1,63 @@
+/* Deslizamiento entre pantallas. Lo carga App.vue (scoped).
+   Las clases a-registros-* y a-nuevo-* las pone <Transition> de Vue según su "name". */
+.pantallas {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s ease;
+}
+
+/* Mientras se arrastra, la pantalla sigue al dedo sin retraso */
+.pantallas.arrastrando {
+  transition: none;
+  user-select: none;
+}
+
+.a-registros-enter-active,
+.a-registros-leave-active,
+.a-nuevo-enter-active,
+.a-nuevo-leave-active {
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* La que sale se superpone (no empuja a la que entra) */
+.a-registros-leave-active,
+.a-nuevo-leave-active {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+/* Arrancan desde donde quedó el dedo (--desde) */
+.a-registros-enter-from {
+  transform: translateX(calc(100% + var(--desde)));
+}
+
+.a-registros-leave-from,
+.a-nuevo-leave-from {
+  transform: translateX(var(--desde));
+}
+
+.a-registros-leave-to {
+  transform: translateX(-100%);
+}
+
+.a-nuevo-enter-from {
+  transform: translateX(calc(-100% + var(--desde)));
+}
+
+.a-nuevo-leave-to {
+  transform: translateX(100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pantallas,
+  .a-registros-enter-active,
+  .a-registros-leave-active,
+  .a-nuevo-enter-active,
+  .a-nuevo-leave-active {
+    transition: none;
+  }
+}

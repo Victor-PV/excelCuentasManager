@@ -1,4 +1,6 @@
-// Iconos de línea (viewBox 24x24). El color lo hereda del texto (currentColor).
+// Dibujos de todos los iconos de la app, como trazos SVG (viewBox 24x24). Los pinta
+// components/AppIcon.vue; el color lo heredan del texto (currentColor). Son propios para no
+// añadir una librería de iconos.
 export const icons = {
   cart: 'M3 4h2l2.5 11h10L20 7H5.7M9 18.5a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 1 0 0-2.5M16 18.5a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 1 0 0-2.5',
   sun: 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
@@ -33,4 +35,5 @@ export const icons = {
   refresh: 'M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 3.5v4h-4'
 } as const
 
+/** Nombre válido de icono: cualquiera de las claves de `icons`. */
 export type IconName = keyof typeof icons

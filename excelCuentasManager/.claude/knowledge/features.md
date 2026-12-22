@@ -1,12 +1,12 @@
 # Funcionalidades actuales
 
-Verificado: 2026-12-22 · Código: [src/components/MainForm.vue](../../src/components/MainForm.vue), [src/components/RegistrosView.vue](../../src/components/RegistrosView.vue)
+Verificado: 2026-12-22 · Código: [src/components/MainForm.vue](../../src/components/MainForm.vue), [src/components/RegistrosView.vue](../../src/components/RegistrosView.vue) y sus piezas (ver [architecture.md](architecture.md))
 
 ## Pantallas
 
 Un selector fijo en la parte inferior cambia entre las dos pantallas. Lo escrito en el formulario se conserva al cambiar.
 
-También se cambia deslizando en horizontal (dedo o arrastre con el ratón, en [App.vue](../../src/App.vue)): hacia la izquierda va a Registros y hacia la derecha a Nuevo, como si estuvieran una al lado de la otra.
+También se cambia deslizando en horizontal (dedo o arrastre con el ratón, en [useDeslizar.ts](../../src/composables/useDeslizar.ts)): hacia la izquierda va a Registros y hacia la derecha a Nuevo, como si estuvieran una al lado de la otra.
 - Tras 10 px se decide la dirección: si va más en vertical, es scroll y no hay gesto.
 - Mientras se arrastra, la pantalla sigue al dedo; hacia un lado sin pantalla se mueve con resistencia (1/4).
 - Al soltar cambia si se ha arrastrado al menos un 30 % del ancho o si ha sido un gesto rápido (≥ 50 px en < 300 ms); si no, vuelve a su sitio.

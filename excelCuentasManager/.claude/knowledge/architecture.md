@@ -1,4 +1,4 @@
-# Arquitectura
+# Arquitectura y guía para tocar el código
 
 Verificado: 2026-12-22
 
@@ -8,40 +8,113 @@ Verificado: 2026-12-22
 [PWA Vue (GitHub Pages)] --POST JSON / GET catálogo y registros--> [Google Apps Script (web app)] --> [Google Sheets]
 ```
 
+## Cómo está organizado
+
+- **Componentes** (`.vue`): lo que se ve. Cada uno lleva sus estilos.
+- **Composables** (`src/composables/use*.ts`): el estado y la lógica de una parte de la interfaz.
+- **Módulos** (`src/*.ts`): datos, peticiones y funciones sin interfaz.
+- **Estilos compartidos** (`src/estilos/*.css`): los cargan varios componentes con `<style scoped src>`, así que cada uno recibe su propia copia. Cambiar uno afecta a todos los que lo cargan.
+
+Cada archivo empieza con un comentario que explica para qué sirve.
+
+## Dónde está cada cosa
+
+### Marco de la app
+
 | Archivo | Papel |
 |---|---|
 | [src/main.ts](../../src/main.ts) | Monta la app y carga `style.css` |
-| [src/App.vue](../../src/App.vue) | Marco de la app: selector inferior y cambio entre `MainForm` (Nuevo) y `RegistrosView` (Registros). Usa `v-show` para no perder lo escrito; no hay router |
-| [src/components/RegistrosView.vue](../../src/components/RegistrosView.vue) | Pantalla de registros: mes, descarga por año, resumen y filtro. Usa `ListaMovimientos.vue`, `FiltroTipos.vue` y `DesgloseGastos.vue` |
-| [src/registros.ts](../../src/registros.ts) | Movimientos: `GET records`, validación, copia por año y formato de importes |
-| [src/categorias.ts](../../src/categorias.ts) | Nombre, icono y clase de cada `tipoGasto`, compartidos por las dos pantallas |
+| [src/App.vue](../../src/App.vue) | Cambia entre las dos pantallas. Usa `v-show` para no perder lo escrito; no hay router |
+| [src/pantallas.ts](../../src/pantallas.ts) | Lista de pantallas de la barra inferior |
+| [src/components/BarraNavegacion.vue](../../src/components/BarraNavegacion.vue) | Barra inferior Nuevo / Registros |
+| [src/composables/useDeslizar.ts](../../src/composables/useDeslizar.ts) | Gesto de deslizar |
+| [src/estilos/transicion-pantallas.css](../../src/estilos/transicion-pantallas.css) | Animación entre pantallas |
+
+### Pantalla Nuevo
+
+| Archivo | Papel |
+|---|---|
+| [src/components/MainForm.vue](../../src/components/MainForm.vue) | Coordina la pantalla: lo que se rellena, validación y datos a enviar |
+| [src/components/nuevo/PanelAjustes.vue](../../src/components/nuevo/PanelAjustes.vue) | Panel del token |
+| [src/components/nuevo/SelectorTipo.vue](../../src/components/nuevo/SelectorTipo.vue) | Gasto / Ingreso / Inversión |
+| [src/components/nuevo/RejillaCategorias.vue](../../src/components/nuevo/RejillaCategorias.vue) | Categorías y botón "Más" |
+| [src/components/nuevo/SelectorFecha.vue](../../src/components/nuevo/SelectorFecha.vue) | Hoy / Ayer / Otra |
+| [src/components/nuevo/BarraCantidad.vue](../../src/components/nuevo/BarraCantidad.vue) | Cantidad y botón de guardar |
+| [src/components/nuevo/DialogoConfirmar.vue](../../src/components/nuevo/DialogoConfirmar.vue) | Confirmación antes de enviar |
+| [src/components/nuevo/TarjetaResultado.vue](../../src/components/nuevo/TarjetaResultado.vue) | Tarjeta de éxito o error. Va con `Teleport` a `body`: sigue visible si se cambia de pantalla mientras se muestra |
+| [src/formulario.ts](../../src/formulario.ts) | Tipos de movimiento, fecha elegida y lectura de la cantidad |
+| [src/composables/useToken.ts](../../src/composables/useToken.ts) | Token y apertura de Ajustes |
+| [src/composables/useCatalogoRemoto.ts](../../src/composables/useCatalogoRemoto.ts) | Descarga del catálogo y su aviso |
+| [src/composables/useEnvio.ts](../../src/composables/useEnvio.ts) | Confirmación y `POST` |
+| [src/composables/useResultado.ts](../../src/composables/useResultado.ts) | Datos de la tarjeta de resultado |
+
+### Pantalla Registros
+
+| Archivo | Papel |
+|---|---|
+| [src/components/RegistrosView.vue](../../src/components/RegistrosView.vue) | Une las piezas de la pantalla |
+| [src/components/registros/TarjetasResumen.vue](../../src/components/registros/TarjetasResumen.vue) | Gastos, Ingresos, Invertido |
+| [src/components/registros/SelectorVista.vue](../../src/components/registros/SelectorVista.vue) | Movimientos / Desglose |
+| [src/components/registros/FiltroTipos.vue](../../src/components/registros/FiltroTipos.vue) | Botón del filtro y resumen |
+| [src/components/registros/PanelFiltro.vue](../../src/components/registros/PanelFiltro.vue) | Desplegable del filtro |
+| [src/components/registros/ListaMovimientos.vue](../../src/components/registros/ListaMovimientos.vue) | Lista por días |
+| [src/components/registros/DesgloseGastos.vue](../../src/components/registros/DesgloseGastos.vue) | Gastos por categoría |
+| [src/components/registros/SelectorMes.vue](../../src/components/registros/SelectorMes.vue) | Selector de mes y botón "Mes actual" |
+| [src/composables/useRegistros.ts](../../src/composables/useRegistros.ts) | Mes mostrado y descarga del año |
+| [src/composables/useResumenMes.ts](../../src/composables/useResumenMes.ts) | Totales, filtro y desglose |
+
+### Común
+
+| Archivo | Papel |
+|---|---|
 | [src/config.ts](../../src/config.ts) | `ENDPOINT`, clave del token y abreviaturas de mes |
-| [src/components/AvisoFallo.vue](../../src/components/AvisoFallo.vue) | Franja ámbar con "Reintentar", usada en las dos pantallas |
-| [src/components/MainForm.vue](../../src/components/MainForm.vue) | **Lógica y UI del alta**: estado, cálculo de la fecha, envío y resultado |
-| [src/catalogo.ts](../../src/catalogo.ts) | Catálogo de tipos y categorías: `GET first_load`, validación, copia en `localStorage`, lista de reserva y catálogo en uso (`catalogoActual`) |
-| [src/components/AppIcon.vue](../../src/components/AppIcon.vue) | Pinta un icono de línea por nombre; hereda color y tamaño del texto |
-| [src/icons.ts](../../src/icons.ts) | Trazos SVG de los iconos y tipo `IconName` |
-| [src/style.css](../../src/style.css) | Base global mínima (tema claro, fuente del sistema, foco) |
-| [vite.config.ts](../../vite.config.ts) | `base`, plugin Vue y manifest PWA |
-| [index.html](../../index.html) | Shell HTML y metas de PWA/iOS |
+| [src/catalogo.ts](../../src/catalogo.ts) | Catálogo: `GET first_load`, validación, copia, reserva y catálogo en uso (`catalogoActual`) |
+| [src/registros.ts](../../src/registros.ts) | Movimientos: `GET records`, validación, copia por año y formato de importes |
+| [src/categorias.ts](../../src/categorias.ts) | Nombre, icono y clase de cada `tipoGasto` |
+| [src/components/AvisoFallo.vue](../../src/components/AvisoFallo.vue) | Franja ámbar con "Reintentar" |
+| [src/components/AppIcon.vue](../../src/components/AppIcon.vue) / [src/icons.ts](../../src/icons.ts) | Iconos de línea |
+| [src/style.css](../../src/style.css) | Colores y estilos globales |
+| [vite.config.ts](../../vite.config.ts) / [index.html](../../index.html) | `base`, manifest PWA y metas |
 
-## Flujo de un envío (`handleSubmit` y `confirmarEnvio` en MainForm.vue)
+## Flujo de un envío
 
-`handleSubmit` hace los pasos 1 a 4 y abre el diálogo de confirmación. `confirmarEnvio` hace el 5 y el 6.
+`handleSubmit` (MainForm.vue) hace los pasos 1 a 4; `pedirConfirmacion` y `confirmarEnvio` (useEnvio.ts), el resto.
 
 1. Si no hay token → abre Ajustes y no envía nada.
-2. Convierte la cantidad del texto a número; si no es válida, muestra un error y no envía.
+2. Convierte la cantidad a número; si no es válida, muestra un error y no envía.
 3. Calcula la fecha (Hoy/Ayer/Otra) y la descompone en `anio`, `mes` (abreviatura) y `dia`.
-4. Calcula `tipoGasto`: si es un gasto, el `value` de la categoría; si es un ingreso o una inversión, el `value` que da el catálogo.
-5. Hace `fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(payload) })`.
-6. Lee la respuesta JSON y muestra el resultado (ver [contracts.md](contracts.md)).
+4. Calcula `tipoGasto`: si es un gasto, el `value` de la categoría; si no, el que da el catálogo.
+5. Abre el diálogo de confirmación.
+6. Al confirmar, `POST` a `ENDPOINT`, y muestra la respuesta (ver [contracts.md](contracts.md)).
 
-## Dónde cambiar cosas habituales
+## Recetas para cambios típicos
 
-| Quiero… | Dónde |
-|---|---|
-| Añadir o renombrar una categoría | `MAIN_COMBO` en el Apps Script (fuera del repo). **Ojo**: el `value` debe existir en la hoja; ver contracts.md. La reserva está en `CATALOGO_RESERVA` (catalogo.ts) |
-| Cambiar qué categorías se ven sin pulsar "Más" | Orden del grupo `Gasto` en `MAIN_COMBO` + `NUM_PRINCIPALES` (MainForm.vue). Las 4 primeras son la fila de abajo, la más cercana al pulgar |
-| Cambiar el endpoint | La constante `ENDPOINT` en config.ts |
-| Añadir o cambiar un icono | `src/icons.ts`, y el mapa `ICONOS` (por `value`) en categorias.ts |
-| Colores | Variables CSS `--brand`, `--ink`… en `:root` (`src/style.css`), junto a `--nav-alto`, el alto del selector inferior |
+Después de cualquier cambio: `npm run build` (comprueba los tipos) y probarlo con `npm run dev`. Antes de tocar datos que viajan o se guardan, leer [contracts.md](contracts.md).
+
+### Añadir una categoría de gasto
+1. En el Apps Script (fuera de este repo), añadirla a `MAIN_COMBO` y crear su bloque en la hoja. El `value` debe coincidir letra por letra con el título del bloque.
+2. Opcional, icono propio: añadir el dibujo en [icons.ts](../../src/icons.ts) y asociarlo al `value` en el mapa `ICONOS` de [categorias.ts](../../src/categorias.ts).
+3. Opcional: añadirla a `CATALOGO_RESERVA` en [catalogo.ts](../../src/catalogo.ts) (solo se usa si nunca se ha podido descargar).
+4. Para cambiar cuáles se ven sin pulsar "Más": el orden en `MAIN_COMBO` y `NUM_PRINCIPALES` en [RejillaCategorias.vue](../../src/components/nuevo/RejillaCategorias.vue).
+
+### Cambiar la URL del script
+Cambiar `ENDPOINT` en [config.ts](../../src/config.ts). La nueva web app debe cumplir [contracts.md](contracts.md).
+
+### Añadir una pantalla
+Hoy todo está pensado para dos. Hay que tocar:
+1. [pantallas.ts](../../src/pantallas.ts): el identificador y el botón.
+2. [App.vue](../../src/App.vue): su `Transition` con `v-show`, `destinoDe` (a dónde lleva cada deslizamiento) y el cálculo de `transicion` en `cambiarPantalla`. El componente debe tener un único elemento raíz.
+3. [transicion-pantallas.css](../../src/estilos/transicion-pantallas.css): la animación depende del sentido (izquierda o derecha).
+4. [BarraNavegacion.vue](../../src/components/BarraNavegacion.vue): la pastilla mide la mitad y solo tiene dos posiciones.
+
+### Cambiar colores
+Variables `--brand`, `--ink`… en `:root` de [style.css](../../src/style.css). Hay tonos escritos a mano (grises `#f0f2f5` y `#e3e6eb`, verde y rojo de la tarjeta de resultado, ámbar de [AvisoFallo.vue](../../src/components/AvisoFallo.vue)): buscarlos en `src/`.
+
+### Tocar el gesto de deslizar
+Los umbrales son las constantes de [useDeslizar.ts](../../src/composables/useDeslizar.ts). Para que no empiece sobre un elemento, ponerle el atributo `data-no-deslizar`. Probar con dedo y con ratón.
+
+### Cambiar un texto
+Buscar la frase en `src/`. Los textos fijos están en la plantilla del componente de la tabla de arriba; los de avisos, en `useCatalogoRemoto.ts` y `useRegistros.ts`; los de validación, en `MainForm.vue`. Los mensajes "Registro guardado" o "Token incorrecto…" vienen del Apps Script. **No** cambiar `title` ni `value` del catálogo: no son textos de pantalla.
+
+### Añadir un campo al formulario
+Guardar el valor en [MainForm.vue](../../src/components/MainForm.vue), añadirlo al `payload` y a `MovimientoEnvio` ([useEnvio.ts](../../src/composables/useEnvio.ts)). El Apps Script y la hoja tienen que aceptarlo: es un cambio de contrato.

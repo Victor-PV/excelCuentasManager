@@ -1,19 +1,26 @@
 <script setup lang="ts">
+// Desglose de gastos del mes por categoría, de mayor a menor, con porcentaje y barra.
 import { computed } from 'vue'
-import AppIcon from './AppIcon.vue'
-import { euros, type ResumenCategoria } from '../registros'
+import AppIcon from '../AppIcon.vue'
+import { euros, type ResumenCategoria } from '../../registros'
 
 const props = defineProps<{
+  /** Categorías de gasto con movimientos en el mes. */
   categorias: ResumenCategoria[]
-  total: number // total de gastos del mes
+  /** Total de gastos del mes (el 100 %). */
+  total: number
 }>()
-const emit = defineEmits<{ elegir: [value: string] }>()
+const emit = defineEmits<{
+  /** Se ha tocado una categoría (su "value"), para filtrar por ella. */
+  elegir: [value: string]
+}>()
 
 const filas = computed(() =>
   [...props.categorias]
     .sort((a, b) => b.total - a.total)
     .map(c => {
       const parte = props.total > 0 ? (c.total / props.total) * 100 : 0
+      // El ancho se limita a 0-100: con devoluciones (importes negativos) la parte puede salirse
       return { ...c, porcentaje: Math.round(parte), ancho: Math.min(100, Math.max(0, parte)) }
     })
 )

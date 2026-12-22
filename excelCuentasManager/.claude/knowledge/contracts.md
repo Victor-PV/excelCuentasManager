@@ -1,6 +1,6 @@
 # Contratos con el Apps Script / Google Sheets
 
-Verificado: 2026-12-22 (lado cliente, contra MainForm.vue, config.ts, catalogo.ts y registros.ts) y 2026-12-22 (lado servidor, contra el código del Apps Script que pegó el usuario). El código del Apps Script **no está en este repo** (contiene el token): lo del lado servidor puede quedarse desfasado si se cambia el script.
+Verificado: 2026-12-22 (lado cliente, contra MainForm.vue, useEnvio.ts, config.ts, catalogo.ts y registros.ts) y 2026-12-22 (lado servidor, contra el código del Apps Script que pegó el usuario). El código del Apps Script **no está en este repo** (contiene el token): lo del lado servidor puede quedarse desfasado si se cambia el script.
 
 > ⚠️ Cambiar cualquier cosa de este documento puede hacer que los movimientos no se guarden, o se guarden en otro sitio, **sin que falle el build**. Cualquier cambio aquí requiere cambiar también el Apps Script y/o la hoja.
 

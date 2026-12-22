@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout de prueba · Gastos frecuentes</title>
+<!-- Maqueta con datos inventados: no lee ni envía nada. Mandan los requisitos (gastos-frecuentes.md).
+     Los estilos e iconos están copiados de MainForm.vue, App.vue, style.css e icons.ts; lo nuevo es .frecuentes -->
+<style>
+:root{--brand:#107490;--brand-dark:#095266;--brand-soft:#e6f1f4;--ink:#1a2744;--muted:#5e6b7a;--line:#d0d5dd;
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.5;color-scheme:light;color:var(--ink)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#fff}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+svg{width:1em;height:1em;display:block;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.movil{height:100dvh;max-width:480px;margin:0 auto;display:flex;flex-direction:column;background:#fff;position:relative;overflow:hidden}
+@media (min-width:500px){
+  body{background:#e9edf1;min-height:100vh;display:grid;place-items:center;padding:16px}
+  .movil{width:375px;height:812px;border-radius:28px;box-shadow:0 12px 40px rgba(26,39,68,.25)}
+}
+.cuerpo{flex:1;min-height:0;overflow-y:auto;padding:0 16px 14px;display:flex;flex-direction:column}
+.cuerpo>*{flex-shrink:0}
+.top{display:flex;align-items:center;justify-content:space-between;padding-top:8px}
+.top h1{margin:0;color:var(--brand);font-size:1.4rem;font-weight:600}
+.top span{color:var(--brand);font-size:1.4rem;padding:11px 0}
+.seg{display:flex;background:#f0f2f5;border-radius:12px;padding:3px;margin-top:8px}
+.seg button{flex:1;border:0;background:transparent;border-radius:10px;min-height:44px;font-size:.95rem;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--brand);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.section-label{display:block;font-size:.8rem;font-weight:500;color:var(--muted);margin:14px 0 6px}
+.categorias{margin-top:auto}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(57px,1fr);gap:6px}
+.cat{border:1px solid #e3e6eb;background:#fff;border-radius:10px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.cat svg{font-size:1.5rem;color:var(--brand)}
+.cat span{font-size:.7rem;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat.on{background:var(--brand);border-color:var(--brand);color:#fff}.cat.on svg{color:#fff}
+.chips{display:flex;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:999px;min-height:44px;padding:0 18px;font-size:.95rem}
+.chip.on{border-color:var(--brand);background:var(--brand-soft);color:#0b5468;font-weight:600}
+.text-input{width:100%;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:9px 12px;font-size:16px;background:#fff}
+.text-input:focus{outline:0;border-color:var(--brand)}
+
+/* ---- NUEVO: gastos frecuentes. En la barra fija, para verse sin desplazarse también en pantallas bajas ---- */
+.frecuentes{margin-bottom:-20px}
+.frecuentes .section-label{margin-top:0}
+.frecuentes .fila{display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:0 16px 2px;scroll-padding:0 16px;scrollbar-width:none}
+.frecuentes .fila::-webkit-scrollbar{display:none}
+.frec{flex:0 0 auto;max-width:150px;min-height:48px;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 10px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:left}
+.frec svg{font-size:1.35rem;color:var(--brand)}
+.frec .txt{min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.frec .nom{font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frec .imp{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.frec.on{border-color:var(--brand);background:var(--brand-soft);color:#0b5468}
+.frec.on .nom{font-weight:600}.frec.on .imp{color:#0b5468}
+
+.dock{display:flex;flex-direction:column;gap:28px;padding:10px 16px 16px;border-top:1px solid #e3e6eb}
+.amount{display:flex;align-items:baseline;justify-content:center;gap:6px}
+.amount input{width:6ch;height:52px;border:0;border-bottom:2px solid transparent;text-align:right;font-size:2.4rem;font-weight:600;background:transparent;padding:0}
+@supports (field-sizing:content){.amount input{field-sizing:content;width:auto;min-width:2ch}}
+.amount input:focus{outline:0;border-bottom-color:var(--brand)}
+.amount span{font-size:1.4rem;color:#878787}
+.submit{border:0;border-radius:12px;min-height:52px;background:var(--brand);color:#fff;font-size:1rem;font-weight:600}
+.nav{height:62px;padding:5px 16px 0;border-top:1px solid #e3e6eb;flex-shrink:0}
+.nav div{display:flex;padding:3px;border-radius:14px;background:#f0f2f5}
+.nav span{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:.95rem;font-weight:600;color:var(--muted);border-radius:11px}
+.nav span.on{background:var(--brand);color:#fff}.nav svg{font-size:1.25rem}
+.velo{position:absolute;inset:0;background:rgba(26,39,68,.45);display:flex;align-items:flex-end;padding:0 16px 146px}
+.velo[hidden],.aviso[hidden],.frecuentes[hidden],.categorias[hidden]{display:none}
+.confirmar{width:100%;padding:20px;border-radius:20px;background:#fff;display:flex;flex-direction:column;box-shadow:0 12px 32px rgba(26,39,68,.3)}
+.confirmar h2{margin:0 0 8px;font-size:1.1rem;font-weight:600;color:var(--brand)}
+.confirmar b{font-size:1.9rem;font-weight:600;line-height:1.2}
+.tags{display:flex;gap:6px;margin-top:8px}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:var(--brand-soft);color:#0b5468;font-size:.85rem;font-weight:600}
+.botones{display:flex;gap:16px;margin-top:20px}.botones button{flex:1}
+.cerrar{min-height:52px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:1rem;font-weight:600}
+.aviso{position:absolute;top:8px;left:16px;right:16px;padding:14px 16px;border-radius:18px;border:1.5px solid #5fae64;background:#dff3e0;color:#0f3d14;font-weight:600}
+</style>
+</head>
+<body>
+<main class="movil">
+  <div class="cuerpo">
+    <div class="top"><h1>Gestor gastos</h1><span data-i="settings"></span></div>
+    <div class="seg" id="seg"><button class="on">Gasto</button><button>Ingreso</button><button>Inversión</button></div>
+    <div class="categorias" id="bloqueCat"><span class="section-label">Categoría</span><div class="grid" id="grid"></div></div>
+    <span class="section-label">Fecha</span>
+    <div class="chips" id="fechas"><button class="chip on">Hoy</button><button class="chip">Ayer</button><button class="chip"><i data-i="calendar"></i>Otra</button></div>
+    <label class="section-label" for="concepto">Concepto</label>
+    <input class="text-input" id="concepto" placeholder="Café con leche" autocomplete="off">
+  </div>
+  <div class="dock">
+    <section class="frecuentes" id="frecuentes" aria-labelledby="tf"><span class="section-label" id="tf">Frecuentes</span><div class="fila" id="fila"></div></section>
+    <label class="amount"><input id="cantidad" inputmode="decimal" placeholder="0,00" aria-label="Cantidad" autocomplete="off"><span>€</span></label>
+    <button class="submit" id="guardar">Guardar gasto</button>
+  </div>
+  <div class="nav"><div><span class="on"><i data-i="plus"></i>Nuevo</span><span><i data-i="list"></i>Registros</span></div></div>
+  <div class="velo" id="velo" hidden><div class="confirmar" role="dialog" aria-modal="true" aria-labelledby="ct">
+    <h2 id="ct"></h2><b id="cImp"></b><span id="cCon"></span><div class="tags" id="cTags"></div>
+    <div class="botones"><button class="cerrar" id="cerrar">Cerrar</button><button class="submit" id="enviar">Enviar</button></div>
+  </div></div>
+  <div class="aviso" id="aviso" role="status" hidden>Maqueta: aquí se guardaría. No se ha enviado nada.</div>
+</main>
+<script>
+const ICONOS = {
+  "settings": "M4 7h8M16 7h4M4 17h4M12 17h8M14 5a2 2 0 1 0 0 4a2 2 0 1 0 0-4M10 15a2 2 0 1 0 0 4a2 2 0 1 0 0-4",
+  "calendar": "M4 6h16v14H4zM4 10h16M8 3.5V7M16 3.5V7",
+  "plus": "M12 5v14M5 12h14",
+  "list": "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01",
+  "home": "M3.5 11.5L12 4l8.5 7.5M6 9.5V20h12V9.5M10 20v-6h4v6",
+  "repeat": "M4 11V9a3 3 0 0 1 3-3h12M16 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3",
+  "gamepad": "M7.5 7h9a5 5 0 0 1 5 5v2.5a2.8 2.8 0 0 1-5 1.7L15.5 15h-7l-1 1.2a2.8 2.8 0 0 1-5-1.7V12a5 5 0 0 1 5-5zM8 9.5v3M6.5 11h3M15 11h.01M17.5 11h.01",
+  "more": "M6 12h.01M12 12h.01M18 12h.01",
+  "cart": "M3 4h2l2.5 11h10L20 7H5.7M9 18.5a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 1 0 0-2.5M16 18.5a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 1 0 0-2.5",
+  "sun": "M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4",
+  "cutlery": "M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-1.5 0-3 2-3 5v6h3",
+  "bus": "M6 4h12a2 2 0 0 1 2 2v11H4V6a2 2 0 0 1 2-2zM4 11h16M12 4v7M7 17v2.5M17 17v2.5M7.5 14h.01M16.5 14h.01"
+};
+const $ = id => document.getElementById(id);
+const svg = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONOS[n]}"/></svg>`;
+document.querySelectorAll('[data-i]').forEach(e => { e.innerHTML = svg(e.dataset.i) });
+
+const CATS = [['Hogar','home'],['Mensualidades','repeat'],['Ocio','gamepad'],['Más','more'],
+              ['Comida','cart'],['Vida diaria','sun'],['Comer fuera','cutlery'],['Transporte','bus']];
+// Datos inventados: concepto, último importe, categoría
+const FREC = [['Café con leche','1,50','Vida diaria'],['Mercadona','42,30','Comida'],['Menú del día','13,50','Comer fuera'],
+              ['Gasolina','50,00','Transporte'],['Pan','1,20','Comida'],['Cine','8,90','Ocio']];
+const icono = c => CATS.find(x => x[0] === c)[1];
+let categoria = 'Vida diaria', tipo = 'Gasto', fecha = 'Hoy';
+
+function pintar() {
+  $('grid').innerHTML = CATS.map(([n,i]) => `<button class="cat ${n===categoria?'on':''}" data-c="${n}">${svg(i)}<span>${n}</span></button>`).join('');
+  document.querySelectorAll('.frec').forEach((b,i) => {
+    const on = FREC[i][0] === $('concepto').value.trim() && FREC[i][2] === categoria;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+  });
+  $('bloqueCat').hidden = $('frecuentes').hidden = tipo !== 'Gasto';
+  $('guardar').textContent = 'Guardar ' + tipo.toLowerCase();
+}
+$('fila').innerHTML = FREC.map(([n,p,c],i) => `<button class="frec" data-f="${i}" aria-label="${n}, ${p} €, ${c}">${svg(icono(c))}<span class="txt"><span class="nom">${n}</span><span class="imp">${p} €</span></span></button>`).join('');
+
+$('fila').onclick = e => {
+  const b = e.target.closest('.frec'); if (!b) return;
+  const [n,p,c] = FREC[b.dataset.f];
+  $('concepto').value = n; $('cantidad').value = p; categoria = c; pintar();
+};
+$('grid').onclick = e => { const b = e.target.closest('.cat'); if (b && b.dataset.c !== 'Más') { categoria = b.dataset.c; pintar() } };
+$('concepto').oninput = pintar;
+const unico = (id, fn) => { $(id).onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  [...$(id).children].forEach(x => x.classList.toggle('on', x === b)); fn(b.textContent.trim()); pintar() } };
+unico('seg', v => tipo = v); unico('fechas', v => fecha = v);
+$('guardar').onclick = () => {
+  if (!$('concepto').value.trim()) return $('concepto').focus();
+  if (!$('cantidad').value.trim()) return $('cantidad').focus();
+  $('ct').textContent = `¿Guardar ${tipo==='Gasto'?'este gasto':tipo==='Ingreso'?'este ingreso':'esta inversión'}?`;
+  $('cImp').textContent = $('cantidad').value + ' €'; $('cCon').textContent = $('concepto').value;
+  $('cTags').innerHTML = `<span class="tag">${tipo==='Gasto'?svg(icono(categoria))+categoria:tipo}</span><span class="tag">${svg('calendar')}${fecha}</span>`;
+  $('velo').hidden = false; $('enviar').focus();
+};
+$('cerrar').onclick = () => { $('velo').hidden = true };
+$('enviar').onclick = () => { $('velo').hidden = true; $('concepto').value = $('cantidad').value = ''; pintar();
+  $('aviso').hidden = false; setTimeout(() => { $('aviso').hidden = true }, 4000) };
+pintar();
+</script>
+</body>
+</html>

@@ -2,6 +2,11 @@
 
 Registro breve de decisiones tomadas y su motivo, para no volver a debatirlas. La más reciente va arriba. Formato: fecha · decisión · motivo · alternativas descartadas.
 
+## 2026-12-22 · Código repartido en componentes, composables y estilos compartidos
+- **Decisión**: cada bloque de pantalla es un componente, el estado vive en composables y los estilos comunes en `src/estilos/`, cargados con `<style scoped src>`. Sin router ni store.
+- **Motivo**: que se pueda modificar la app sin haberla escrito, sin cambiar su comportamiento ni su aspecto.
+- **Descartado**: estilos compartidos globales (cambian la especificidad); un componente contenedor para el deslizamiento (añade nodos al DOM); Pinia (dependencia nueva).
+
 ## 2026-12-22 · Pantalla de Registros: año entero en el cliente
 - **Decisión**: resumen del mes en tres tarjetas, selector Movimientos / Desglose y filtro de selección múltiple en un desplegable, con diseño aprobado por el usuario sobre maquetas. Se pide el año entero con `records` y el mes se filtra en el cliente, con una copia por año. Se vuelve a pedir en cada entrada a la pantalla. La suma junto al filtro solo se muestra si es de un único tipo.
 - **Motivo**: consultar desde el móvil sin abrir la hoja, sin una petición por cada cambio de mes y viendo lo editado a mano en la hoja sin pulsar nada. Sumar gastos, ingresos e inversiones daría una cifra sin sentido.

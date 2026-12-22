@@ -1,6 +1,16 @@
 <script setup lang="ts">
-defineProps<{ mensaje: string; cargando: boolean }>()
-const emit = defineEmits<{ reintentar: [] }>()
+// Franja ámbar "no se ha podido actualizar" con botón Reintentar. La usan Nuevo (catálogo) y
+// Registros (movimientos); quien la usa decide el texto y qué significa reintentar.
+defineProps<{
+  /** Texto del aviso. */
+  mensaje: string
+  /** Mientras es true, el botón se desactiva y dice "Reintentando…". */
+  cargando: boolean
+}>()
+const emit = defineEmits<{
+  /** Se ha pulsado "Reintentar". */
+  reintentar: []
+}>()
 </script>
 
 <template>

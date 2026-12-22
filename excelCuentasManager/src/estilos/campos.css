@@ -1,0 +1,35 @@
+/* Etiquetas de sección y campos de texto de la pantalla Nuevo. Se carga con <style scoped src>. */
+.section-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted);
+  margin: 14px 0 6px;
+}
+
+.date-input,
+.text-input,
+.ajustes input {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 9px 12px;
+  font-size: 16px; /* por debajo de 16px, iOS hace zoom al enfocar */
+  color: var(--ink);
+  background: #ffffff;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.date-input:focus,
+.text-input:focus,
+.ajustes input:focus {
+  outline: none;
+  border-color: var(--brand);
+}
+
+/* En pantallas bajas se aprietan los espacios para que quepa todo */
+@media (max-height: 700px) {
+  .section-label {
+    margin: 8px 0 4px;
+  }
+}

@@ -1,0 +1,22 @@
+/* Base de los botones de la pantalla Nuevo y botón principal (Guardar / Enviar).
+   Se carga con <style scoped src> en cada componente de Nuevo que tiene botones. */
+button {
+  font-family: inherit;
+  color: inherit;
+}
+
+.submit {
+  border: none;
+  border-radius: 12px;
+  min-height: 52px;
+  padding: 0 14px;
+  background: var(--brand);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.submit:hover {
+  background: var(--brand-dark);
+}
