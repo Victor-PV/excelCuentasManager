@@ -6,6 +6,8 @@
 // tipos de ES2020 que usa el proyecto ni en navegadores algo antiguos, así que se formatea aquí:
 // el resultado es el mismo en cualquier móvil.
 
+import type { Clase } from './categorias'
+
 /**
  * Importe sin símbolo, con punto de miles y dos decimales: 1450 → "1.450,00", -3.5 → "-3,50".
  * Redondea a céntimos; un valor que redondea a 0 sale sin signo ("0,00").
@@ -24,6 +26,12 @@ export function importe(n: number): string {
  */
 export function euros(n: number): string {
   return `${importe(n)}\u00a0€`
+}
+
+/** Importe de una fila de movimiento: como euros(), y los ingresos con "+" delante. */
+export function eurosDeMovimiento(movimiento: { clase: Clase; cantidad: number }): string {
+  const { clase, cantidad } = movimiento
+  return clase === 'ingreso' && cantidad >= 0 ? `+${euros(cantidad)}` : euros(cantidad)
 }
 
 /**

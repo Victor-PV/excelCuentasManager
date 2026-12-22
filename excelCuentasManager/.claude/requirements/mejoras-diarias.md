@@ -186,6 +186,18 @@ Medio (el agrupado por mes y el modo "año" de la lista).
 3. [P] **Con búsqueda activa, ¿el selector de mes se oculta o solo se indica "en todo el año"?** Propuesta: se oculta mientras hay texto y se muestra "Todo <año>".
 4. [P] **¿Se cierra la búsqueda al cambiar de pantalla o de vista?** Propuesta: se mantiene como el filtro (no se recuerda al reabrir la app).
 
+### Decisiones para implementar (2026-12-22)
+El usuario pidió implementarla sin estar presente. Se sigue la maqueta que vio (lupa en la cabecera, resultados del año agrupados por mes, texto encontrado resaltado) y, donde la maqueta y las propuestas difieren, manda esto:
+- **Entrada**: un botón de lupa en la cabecera de Registros, junto a actualizar (ocupa 0 px mientras no se usa, coherente con el diseño minimalista elegido para el balance). Al pulsarlo se entra en "modo búsqueda": aparece el campo con el foco puesto y un botón para cerrar (✕). Cerrar borra el texto y vuelve exactamente a donde estaba (vista, mes y filtro intactos).
+- **Modo búsqueda**: sustituye todo lo de debajo de la cabecera (tarjetas, balance, selector de vista, filtro, lista o gráfico) por los resultados. El selector inferior muestra solo el año y sus flechas cambian el año en el que se busca (como en la vista Año); el botón flotante, como en la vista Año ("Año actual" solo si se ve otro año).
+- **Qué busca**: concepto y nombre visible de la categoría (y "Ingreso"/"Inversión" para esos tipos). Sin mayúsculas, sin tildes (forma NFD), espacios sobrantes fuera, por subcadena. No busca importes ni fechas. Desde 2 caracteres; con 0 o 1, un texto de ayuda en lugar de resultados.
+- **Filtro de categorías**: la búsqueda lo ignora (no lo aplica ni lo borra); al cerrar la búsqueda el filtro sigue como estaba. Esto sustituye a RF4.7/CA4.4 (intersección): el propio texto ya permite buscar por categoría, y aplicar un filtro invisible confundiría.
+- **Resultados**: cabecera "N resultados en <año>" y, si todos son del mismo tipo, su suma. Agrupados por mes, del más reciente al más antiguo; cada grupo con el nombre del mes y su suma (mismo criterio de un único tipo). Cada fila: icono, concepto con la coincidencia resaltada, debajo "18 dic · Transporte", importe a la derecha (ingresos en verde con "+", como en la lista del mes). Dentro del mes, del más reciente al más antiguo; los sin día, al final del mes.
+- **Tocar un resultado**: cierra la búsqueda y abre Movimientos en el mes de ese resultado con el filtro en "Todos".
+- **Sin resultados**: "Ningún movimiento de <año> contiene «<texto>»". Sin datos del año: el mismo mensaje que hoy en Registros.
+- **Persistencia**: el modo búsqueda y su texto se mantienen mientras la app siga abierta (al salir y volver a Registros sigue abierta); no se guardan al cerrar la app. Al entrar en Registros se vuelve a pedir el año como siempre, y los resultados se recalculan solos.
+- Sin peticiones al escribir: busca en los movimientos del año ya cargados (y su copia sin conexión).
+
 ---
 
 ## 5. Accesos directos de la PWA (mantener pulsado el icono)
@@ -426,15 +438,15 @@ Solo estas dos bloquean de verdad; el resto tienen propuesta por defecto:
 - [x] Actualizar `features.md` y `decisions.md`
 
 ### 4. Búsqueda en el año
-- [ ] Decidir dónde va el buscador y si oculta el selector de mes
-- [ ] Decidir si busca solo concepto y categoría (propuesta: sí)
-- [ ] Añadir la normalización (mayúsculas y tildes) para la búsqueda
-- [ ] Añadir el campo de búsqueda en la vista Movimientos
-- [ ] Mostrar los resultados agrupados por mes y por día
-- [ ] Combinar la búsqueda con el filtro de categorías
-- [ ] Mostrar el número de resultados y la suma solo si es de un único tipo
+- [x] Decidir dónde va el buscador y si oculta el selector de mes: lupa en la cabecera; el selector muestra solo el año
+- [x] Decidir si busca solo concepto y categoría: sí
+- [x] Añadir la normalización (mayúsculas y tildes; la ñ se conserva) para la búsqueda
+- [x] Añadir el botón de lupa y el campo de búsqueda en Registros
+- [x] Mostrar los resultados agrupados por mes, con el día en cada fila
+- [x] Decidir cómo convive con el filtro de categorías: la búsqueda lo ignora (sustituye a RF4.7 y CA4.4)
+- [x] Mostrar el número de resultados y la suma solo si es de un único tipo
 - [ ] Probar sin conexión con la copia del año, y el teclado abierto en Android
-- [ ] Actualizar `features.md`
+- [x] Actualizar `features.md`
 
 ### 5. Accesos directos de la PWA
 > Descartada por el usuario (2026-12-22): estas tareas no se harán.

@@ -3,7 +3,7 @@
 // de cada día. Recibe los movimientos ya filtrados.
 import { computed } from 'vue'
 import AppIcon from '../AppIcon.vue'
-import { euros } from '../../formato'
+import { euros, eurosDeMovimiento } from '../../formato'
 import { sumar, type MovimientoVista } from '../../registros'
 
 const props = defineProps<{
@@ -44,10 +44,6 @@ const grupos = computed(() => {
       }
     })
 })
-
-function importe(m: MovimientoVista): string {
-  return m.clase === 'ingreso' && m.cantidad >= 0 ? `+${euros(m.cantidad)}` : euros(m.cantidad)
-}
 </script>
 
 <template>
@@ -65,7 +61,7 @@ function importe(m: MovimientoVista): string {
             <span class="concepto">{{ m.concepto }}</span>
             <span class="categoria">{{ m.label }}</span>
           </span>
-          <span class="importe" :class="{ ingreso: m.clase === 'ingreso' }">{{ importe(m) }}</span>
+          <span class="importe" :class="{ ingreso: m.clase === 'ingreso' }">{{ eurosDeMovimiento(m) }}</span>
         </li>
       </ul>
     </section>

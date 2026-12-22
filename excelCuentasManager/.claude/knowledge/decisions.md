@@ -2,6 +2,11 @@
 
 Registro breve de decisiones tomadas y su motivo, para no volver a debatirlas. La más reciente va arriba. Formato: fecha · decisión · motivo · alternativas descartadas.
 
+## 2026-12-22 · Búsqueda en el año, aparte del filtro
+- **Decisión**: modo búsqueda desde una lupa en la cabecera, que sustituye todo lo de debajo. Busca en el año mostrado e **ignora el filtro de categorías** (no lo aplica ni lo borra). Comparación sin mayúsculas ni diacríticos (NFD), **salvo la ñ, que se conserva como letra propia**. Desde 2 caracteres. La ✕ vuelve al mes y año desde los que se abrió.
+- **Motivo**: el propio texto permite buscar por categoría, y un filtro que no se ve confundiría; no ocupa sitio mientras no se usa; escribir sin tildes en el móvil es lo habitual, pero en español la ñ es otra letra ("ano" no es "año").
+- **Descartado**: intersección con el filtro (RF4.7); campo fijo encima de la lista; tratar la ñ como n; `v-html` para resaltar (inyección); `v-model` en el campo (con el teclado de Android no actualiza hasta terminar la palabra); un año propio para la búsqueda (duplicaría la descarga).
+
 ## 2026-12-22 · Vista anual con gráfico propio
 - **Decisión**: tercera vista "Año" en Registros. Las cifras del año ocupan el sitio de las tarjetas del mes, con su mismo tamaño. Gráfico de 12 columnas con botones y CSS, solo gasto, a escala del mes con más gasto. Los meses futuros no cuentan en ninguna cifra; un mes sin movimientos se distingue de uno con 0 €. Importes abreviados y sin "€" en las barras. Las flechas cambian de año conservando el mes. Al tocar una barra, el filtro vuelve a "Todos". En la vista Año el botón flotante es "Año actual" y solo depende del año. El gráfico no lleva `data-no-deslizar`.
 - **Motivo**: a 360 px cada mes tiene unos 26 px; que el selector de vista no se mueva al cambiar de vista; quien viene del año quiere ver el mes entero y un filtro antiguo, invisible desde el gráfico, confunde; un toque no cambia de pantalla y así se puede seguir deslizando sobre el gráfico.

@@ -46,7 +46,7 @@ Los importes se ven siempre con punto de miles y dos decimales ("1.450,00 €"),
 
 Solo lectura. De arriba abajo:
 
-1. **Título** con botón de actualizar. El **selector de mes** (‹ Mes Año ›) va abajo, fijo justo encima de la barra Nuevo/Registros, para usarlo con el pulgar. Al entrar se sitúa en el mes actual; las flechas cambian de año sin límite. En la vista Año el selector muestra solo el año y las flechas cambian de año (se conserva el mes). Si se está en otro mes, aparece un botón flotante "Mes actual" abajo a la derecha, sobre el selector, que vuelve al mes de hoy (y pide ese año si había cambiado). En la vista Año el botón se llama "Año actual" y solo aparece si el año mostrado no es el de hoy; hace lo mismo.
+1. **Título** con botones de buscar (ver "Búsqueda") y actualizar. El **selector de mes** (‹ Mes Año ›) va abajo, fijo justo encima de la barra Nuevo/Registros, para usarlo con el pulgar. Al entrar se sitúa en el mes actual; las flechas cambian de año sin límite. En la vista Año el selector muestra solo el año y las flechas cambian de año (se conserva el mes). Si se está en otro mes, aparece un botón flotante "Mes actual" abajo a la derecha, sobre el selector, que vuelve al mes de hoy (y pide ese año si había cambiado). En la vista Año el botón se llama "Año actual" y solo aparece si el año mostrado no es el de hoy; hace lo mismo.
 2. **Tres tarjetas** del mes (en Movimientos y Desglose): Gastos, Ingresos e Invertido. Al tocar una, se ve su lista filtrada. Bajo cada importe, la comparación con el mes anterior (ver "Comparación con el mes anterior").
    - Debajo, **una línea de balance** (no se toca), visible en Movimientos y Desglose: "Balance +380,00 €" (ingresos − gastos − inversión) y "Ahorras el 38 %" ((ingresos − gastos) / ingresos: la inversión cuenta como ahorro). Sin ingresos: "sin ingresos este mes". Cifras en verde, o en rojo si son negativas. El filtro no la cambia.
 3. **Selector** Movimientos / Desglose / Año.
@@ -72,6 +72,16 @@ Datos: se pide el año entero; cambiar de mes dentro del año no hace peticiones
 - Mes sin ningún movimiento: "—" y sin barra. Mes con movimientos pero sin gastos: "0 €". Meses futuros: vacíos, no se pueden tocar y no cuentan en las cifras.
 - Tocar un mes abre sus Movimientos con el filtro en "Todos".
 - No hace peticiones propias: usa el año ya cargado, también sin conexión.
+
+### Búsqueda
+
+- La lupa de la cabecera abre el campo con el foco puesto; la cabecera pasa a ser el campo y una ✕, que se quedan arriba al hacer scroll. Los resultados sustituyen a tarjetas, balance, selector de vista, filtro, lista y gráfico. El aviso ámbar se sigue viendo.
+- Busca en todo el año mostrado, en el concepto y en el nombre visible de la categoría (y "Ingresos"/"Inversión"), por subcadena y sin distinguir mayúsculas, tildes, diéresis ni espacios repetidos. La ñ es una letra propia ("ano" no encuentra "año"). No busca importes ni fechas. Desde 2 caracteres. No hace peticiones al escribir y funciona sin conexión con la copia del año.
+- Ignora el filtro de categorías, sin borrarlo.
+- "N resultados en <año>" y su suma si todos son del mismo tipo. Agrupados por mes, del más reciente al más antiguo, cada uno con su suma (mismo criterio); los movimientos sin día, al final de su mes. Lo encontrado en el concepto va resaltado.
+- El selector de abajo muestra solo el año y sus flechas cambian el año en el que se busca; "Año actual" como en la vista Año.
+- Tocar un resultado cierra la búsqueda y abre Movimientos en su mes con el filtro en "Todos". La ✕ borra el texto y vuelve a la vista, mes, año y filtro de antes.
+- Al salir de Registros y volver, sigue abierta con su texto, pero sobre el año actual (y la ✕ deja el mes actual). No se recuerda al cerrar la app.
 
 ## Catálogo de tipos y categorías
 

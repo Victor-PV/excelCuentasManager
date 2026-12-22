@@ -15,7 +15,7 @@ import { descargarRegistros, leerRegistrosGuardados, type Movimiento } from '../
  * @param activa devuelve true cuando la pantalla Registros está a la vista
  * @returns `anio`, `mes` (0-11), `hayToken`, `movimientos` (null = no hay datos del año),
  * `cargando`, `aviso` (texto o null), `descargar`, `mover(paso)`, `moverAnio(paso)`,
- * `verMes(numero)`, `enMesActual`, `irAMesActual`,
+ * `verMes(numero)`, `volverA(anio, mes)`, `enMesActual`, `irAMesActual`,
  * `anterior` (movimientos del año anterior, solo válido en enero; null = no hay) y
  * `anteriorPendiente` (true mientras se está pidiendo)
  */
@@ -124,6 +124,11 @@ export function useRegistros(activa: () => boolean) {
     irA(anio.value, numero)
   }
 
+  // Ir a un mes (0-11) de cualquier año: lo usa la búsqueda al cerrarse para volver a donde estaba
+  function volverA(nuevoAnio: number, nuevoMes: number) {
+    if (irA(nuevoAnio, nuevoMes)) descargar()
+  }
+
   // Para el botón flotante "Mes actual", que solo se ve si se está en otro mes
   const enMesActual = computed(() => {
     const hoy = new Date()
@@ -152,5 +157,5 @@ export function useRegistros(activa: () => boolean) {
     return 'Movimientos sin actualizar: respuesta no válida del servidor'
   })
 
-  return { anio, mes, hayToken, movimientos, cargando, aviso, descargar, mover, moverAnio, verMes, enMesActual, irAMesActual, anterior, anteriorPendiente }
+  return { anio, mes, hayToken, movimientos, cargando, aviso, descargar, mover, moverAnio, verMes, volverA, enMesActual, irAMesActual, anterior, anteriorPendiente }
 }

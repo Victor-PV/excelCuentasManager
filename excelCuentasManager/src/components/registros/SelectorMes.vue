@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Selector de mes (‹ Mes Año ›) fijo abajo, sobre la barra de pantallas, para usarlo con el
-// pulgar; en la vista Año es de año (‹ Año ›). Incluye el botón flotante "Mes actual" ("Año
+// pulgar; en la vista Año y al buscar es de año (‹ Año ›). Incluye el botón flotante "Mes actual" ("Año
 // actual" en la vista Año). No cambia nada: avisa a RegistrosView.
 import AppIcon from '../AppIcon.vue'
 
@@ -12,7 +12,7 @@ defineProps<{
   mes: number
   /** Si es false se muestra el botón para volver a hoy. Con soloAnio se refiere al año. */
   enMesActual: boolean
-  /** true en la vista Año: se muestra solo el año y las flechas son de año. */
+  /** true en la vista Año y al buscar: se muestra solo el año y las flechas son de año. */
   soloAnio: boolean
 }>()
 const emit = defineEmits<{

@@ -63,9 +63,12 @@ Cada archivo empieza con un comentario que explica para qué sirve.
 | [src/components/registros/SelectorMes.vue](../../src/components/registros/SelectorMes.vue) | Selector de mes (de año en la vista Año) y botón "Mes actual" / "Año actual" |
 | [src/components/registros/CifrasAnio.vue](../../src/components/registros/CifrasAnio.vue) | Gastado, media, ahorrado y mes más caro del año |
 | [src/components/registros/GraficoAnual.vue](../../src/components/registros/GraficoAnual.vue) | Gráfico de gasto por mes; cada barra abre su mes |
+| [src/components/registros/BarraBusqueda.vue](../../src/components/registros/BarraBusqueda.vue) | Campo de búsqueda y ✕, en el sitio de la cabecera |
+| [src/components/registros/ResultadosBusqueda.vue](../../src/components/registros/ResultadosBusqueda.vue) | Resultados por mes con la coincidencia resaltada |
 | [src/composables/useRegistros.ts](../../src/composables/useRegistros.ts) | Mes mostrado, descarga del año y del año anterior (para enero) |
 | [src/composables/useResumenMes.ts](../../src/composables/useResumenMes.ts) | Totales, balance, comparación, filtro y desglose |
 | [src/composables/useResumenAnio.ts](../../src/composables/useResumenAnio.ts) | Cifras de la vista Año |
+| [src/composables/useBusqueda.ts](../../src/composables/useBusqueda.ts) | Modo búsqueda: texto y resultados del año |
 
 ### Común
 
@@ -74,8 +77,9 @@ Cada archivo empieza con un comentario que explica para qué sirve.
 | [src/config.ts](../../src/config.ts) | `ENDPOINT`, clave del token y abreviaturas de mes |
 | [src/catalogo.ts](../../src/catalogo.ts) | Catálogo: `GET first_load`, validación, copia, reserva y catálogo en uso (`catalogoActual`) |
 | [src/registros.ts](../../src/registros.ts) | Movimientos: `GET records`, validación, copia por año y suma de importes |
-| [src/formato.ts](../../src/formato.ts) | Formato de importes de toda la app: `importe()` ("1.450,00") y `euros()` ("1.450,00 €") e `importeCorto()` ("1,5k", barras del año). Propio y no `Intl` porque en español `Intl` no separa los miles con 4 cifras |
+| [src/formato.ts](../../src/formato.ts) | Formato de importes de toda la app: `importe()` ("1.450,00") y `euros()` ("1.450,00 €") e `importeCorto()` ("1,5k", barras del año) y `eurosDeMovimiento()` (filas, "+" en ingresos). Propio y no `Intl` porque en español `Intl` no separa los miles con 4 cifras |
 | [src/calculos.ts](../../src/calculos.ts) | Funciones puras: balance, % de ahorro, variación, recorte hasta el mismo día y resumen del año |
+| [src/busqueda.ts](../../src/busqueda.ts) | Funciones puras de la búsqueda: normalizar, coincidir, partir para resaltar y agrupar por mes |
 | [src/estilos/tonos.css](../../src/estilos/tonos.css) | Verde, rojo y gris de las cifras de Registros |
 | [src/estilos/tarjetas-resumen.css](../../src/estilos/tarjetas-resumen.css) | Tarjetas de cifras del mes y del año (mismo tamaño) |
 | [src/categorias.ts](../../src/categorias.ts) | Nombre, icono y clase de cada `tipoGasto` |
@@ -118,7 +122,7 @@ Hoy todo está pensado para dos. Hay que tocar:
 ### Añadir una vista a Registros
 1. Añadir su identificador al tipo `Vista` ([useResumenMes.ts](../../src/composables/useResumenMes.ts)) y a la lista `VISTAS` de [SelectorVista.vue](../../src/components/registros/SelectorVista.vue); la pastilla se ajusta sola.
 2. Pintarla en [RegistrosView.vue](../../src/components/RegistrosView.vue) con su propio `v-else-if`.
-3. Si no es una vista del mes, revisar ahí las condiciones `vista === 'anio'` (tarjetas, flechas, selector y botón de abajo).
+3. Si no es una vista del mes, revisar ahí las condiciones `vista === 'anio'` (tarjetas y computed `soloAnio`, que gobierna flechas, selector y botón de abajo; la búsqueda también lo activa).
 
 ### Cambiar colores
 Variables `--brand`, `--ink`… en `:root` de [style.css](../../src/style.css). Hay tonos escritos a mano (grises `#f0f2f5` y `#e3e6eb`, verde y rojo de la tarjeta de resultado, ámbar de [AvisoFallo.vue](../../src/components/AvisoFallo.vue)): buscarlos en `src/`.
