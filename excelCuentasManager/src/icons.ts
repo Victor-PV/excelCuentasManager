@@ -14,12 +14,23 @@ export const icons = {
   suitcase: 'M4 8h16v12H4zM9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3M9 8v12M15 8v12',
   gift: 'M4 12v8h16v-8M3 8h18v4H3zM12 8v12M12 8S11 3.5 8.3 3.5a2.2 2.2 0 0 0 0 4.5zM12 8s1-4.5 3.7-4.5a2.2 2.2 0 0 1 0 4.5z',
   box: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
+  graduacion: 'M12 5L2 9.5l10 4.5 10-4.5zM6 11.3V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.7M22 9.5V15',
   more: 'M6 12h.01M12 12h.01M18 12h.01',
-  check: 'M5 12.5l4.5 4.5L19 7.5',
+  tag: 'M4 4h7l9 9-7 7-9-9zM8.5 8.5h.01',
+  plus: 'M12 5v14M5 12h14',
+  list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+  check:'M5 12.5l4.5 4.5L19 7.5',
   alert: 'M12 6v7.5M12 17.5h.01',
   close: 'M7 7l10 10M17 7L7 17',
   calendar:'M4 6h16v14H4zM4 10h16M8 3.5V7M16 3.5V7',
-  settings: 'M4 7h8M16 7h4M4 17h4M12 17h8M14 5a2 2 0 1 0 0 4a2 2 0 1 0 0-4M10 15a2 2 0 1 0 0 4a2 2 0 1 0 0-4'
+  settings: 'M4 7h8M16 7h4M4 17h4M12 17h8M14 5a2 2 0 1 0 0 4a2 2 0 1 0 0-4M10 15a2 2 0 1 0 0 4a2 2 0 1 0 0-4',
+  filter: 'M4 5h16l-6 7.5V19l-4-2v-4.5z',
+  chevronLeft: 'M15 6l-6 6 6 6',
+  chevronRight: 'M9 6l6 6-6 6',
+  chevronDown: 'M6 9l6 6 6-6',
+  ingreso: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14',
+  inversion: 'M3.5 17l5.5-5.5 4 4 7.5-7.5M15 8h5.5v5.5',
+  refresh: 'M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 3.5v4h-4'
 } as const
 
 export type IconName = keyof typeof icons

@@ -1,12 +1,13 @@
 # Contratos con el Apps Script / Google Sheets
 
-Verificado: 2026-12-17 (lado cliente, contra MainForm.vue). El código del Apps Script **no está en este repo**: lo del lado servidor se deduce de cómo lo usa el cliente.
+Verificado: 2026-12-22 (lado cliente, contra MainForm.vue, config.ts, catalogo.ts y registros.ts) y 2026-12-22 (lado servidor, contra el código del Apps Script que pegó el usuario). El código del Apps Script **no está en este repo** (contiene el token): lo del lado servidor puede quedarse desfasado si se cambia el script.
 
 > ⚠️ Cambiar cualquier cosa de este documento puede hacer que los movimientos no se guarden, o se guarden en otro sitio, **sin que falle el build**. Cualquier cambio aquí requiere cambiar también el Apps Script y/o la hoja.
 
 ## Endpoint
 
-- `POST` a la URL de la web app de Apps Script (constante `ENDPOINT` en MainForm.vue).
+- La misma URL atiende `POST` (guardar) y `GET` (leer el catálogo, ver "Lectura").
+- `POST` a la URL de la web app de Apps Script (constante `ENDPOINT` en config.ts).
 - El cuerpo es `JSON.stringify(payload)` **sin cabecera `Content-Type`**, así que se envía como `text/plain`. Esto evita la petición preflight de CORS, que Apps Script no admite. **No añadir `Content-Type: application/json`.**
 
 ## Payload de la petición
@@ -31,7 +32,7 @@ La hoja los usa para decidir en qué bloque o fila se guarda el movimiento.
 | Inversión | `Resumen inversión` |
 | Gasto → Comida | `COMIDA` |
 | Gasto → Vida diaria | `VIDA DIARIA` |
-| Gasto → Comer fuera | `COMIDAS FUERA` |
+| Gasto → Comidas fuera | `COMIDAS FUERA` |
 | Gasto → Transporte | `TRANSPORTE` |
 | Gasto → Hogar | `HOGAR` |
 | Gasto → Mensualidades | `MENSUALIDADES` |
@@ -42,23 +43,87 @@ La hoja los usa para decidir en qué bloque o fila se guarda el movimiento.
 | Gasto → Ropa | `ROPA` |
 | Gasto → Viajes | `VIAJES` |
 | Gasto → Regalos | `REGALOS` |
+| Gasto → Formación | `FORMACION` |
 | Gasto → Otros | `OTROS` |
 
 La etiqueta visible puede cambiar libremente; el `value` no.
 
+El catálogo vive en `MAIN_COMBO` (`constants.gs`) y el cliente lo lee con `GET first_load`. La tabla refleja ese catálogo. Para añadir una categoría hay que ponerla en `MAIN_COMBO` y crear su bloque en la hoja.
+
+## Cómo guarda el servidor (`doPost`)
+
+1. Compara `token` con la constante `API_TOKEN` del script.
+2. Abre la pestaña llamada como el año (`String(anio)`). Si no existe, falla con un error genérico.
+3. Busca en ella la celda cuyo texto sea **exactamente** `"<mes> - <tipoGasto>"` (con `trim()` a ambos), p. ej. `ENE - COMIDA`. Por eso `mes` y `tipoGasto` tienen que coincidir letra por letra con los títulos de la hoja; el servidor no los valida contra ninguna lista.
+4. Desde dos filas por debajo del título, baja por esa columna hasta la primera celda vacía y escribe tres columnas: `"DD."` (día con cero delante), `concepto`, `cantidad`. Si la celda siguiente al hueco tiene contenido (la fila de total), inserta antes una fila nueva para mantener un hueco libre encima del total.
+5. Pinta en cebra (`#efefef` / `#ffffff`) las columnas D–O de la fila escrita y de la siguiente.
+
+No usa `LockService`: dos envíos simultáneos podrían escribir en la misma fila.
+
+La constante `MONTH_NAMES` del script coincide con lo que envía la app (`ENE`…`DIC`; se corrigió el 2026-12-22, antes decía `SEPT` y `DEC`). `doPost` no la usa para validar; `records` sí.
+
 ## Respuesta
 
-JSON con:
+JSON. Hay dos formas:
+
+**Respuesta normal** (`ok` presente):
 
 | Campo | Cuándo | Uso en el cliente |
 |---|---|---|
 | `ok` | siempre | `true` = guardado |
-| `message` | `ok` | Título de la tarjeta de éxito |
-| `mes` | no siempre | No se usa. En un guardado real del 2026-12-18 parece que llegó vacío o ausente **(no verificado)**; la tarjeta muestra la fecha elegida en el formulario |
-| `tipoGasto` | `ok` | Se muestra quitando los `#` **(el servidor parece devolver el nombre de la fila o el bloque con `#`; no verificado)** |
-| `cantidad`, `concepto` | `ok` | Se muestran en la tarjeta. Si falta alguno (o `tipoGasto`), se muestra lo enviado |
-| `error` | `!ok` | Se muestra en la tarjeta de error, bajo "No se ha podido guardar" |
+| `message` | `ok` | Siempre `"Registro guardado"`. Título de la tarjeta de éxito |
+| `fecha` | `ok` | `"<mes>/<anio>"`, p. ej. `ENE/2026`. No se usa. (El servidor **no** devuelve `mes`; por eso llegaba vacío.) |
+| `tipoGasto` | `ok` | El mismo valor enviado, **sin `#`**. El cliente quita `#` igualmente; es inofensivo |
+| `cantidad`, `concepto` | `ok` | Los mismos valores enviados. Se muestran en la tarjeta. Si falta alguno (o `tipoGasto`), se muestra lo enviado |
+| `error` | `!ok` | `"Token incorrecto, introduce el correcto"` o `"Error guardando el registro."` (no se encontró el bloque o no hubo hueco en 1000 filas). Se muestra en la tarjeta de error, bajo "No se ha podido guardar" |
+
+**Excepción** (hoja no encontrada o cualquier error de JavaScript, p. ej. pestaña del año inexistente): `{ status: 'error', messsage: "Error: ..." }`, con `messsage` escrito con tres `s` y **sin `ok` ni `error`**. El cliente lo trata como fallo pero muestra el texto `undefined`.
+
+## Lectura (`doGet`)
+
+El script lee `token`, `endpoint`, `anio` y `mes` de la query string (`?token=…&endpoint=…`). El cliente hace el `GET` sin cabeceras, para evitar el preflight de CORS. El token viaja en la URL. Verificado 2026-12-22: la respuesta es legible desde el navegador. Apps Script responde con un 302 a `script.googleusercontent.com/macros/echo?user_content_key=…`, que es la que trae el JSON (`Access-Control-Allow-Origin: *`).
+
+- `first_load` → `{ ok: true, data: MAIN_COMBO }`. Lo usa [src/catalogo.ts](../../src/catalogo.ts).
+- `records` → movimientos de una pestaña de año (ver abajo). Desplegado y probado por el usuario el 2026-12-22. Lo usa [src/registros.ts](../../src/registros.ts), siempre sin `mes`. Sustituye al antiguo `data_by_year`, que ya no existe.
+- Otro valor o token incorrecto → `{ ok: false, message: "..." }` (aquí el error va en `message`, no en `error` como en el POST).
+
+### `records`
+
+Petición: `?endpoint=records&anio=2026[&mes=DIC]&token=…`. `anio` es obligatorio; `mes` es opcional (una de las abreviaturas de `MONTH_NAMES`, que en el script ya coincide con las de la app: `ENE`…`DIC`). Sin `mes` devuelve el año entero.
+
+Respuesta: `{ ok: true, data: { anio, records: [...] } }`, con cada registro así:
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `mes` | string | `ENE`…`DIC`, sacado del título del bloque |
+| `tipoGasto` | string | Lo que va tras `" - "` en el título: el mismo `value` del catálogo (`COMIDA`, `Resumen ingresos`…) |
+| `dia` | number \| null | `null` si la celda del día no es un número |
+| `concepto` | string | Texto tal como se ve en la hoja (siempre string, aunque sea "12") |
+| `cantidad` | number | Valor real de la celda; `0` si no es número |
+| `fila` | number | Fila de la hoja (base 1). Para editar o borrar en el futuro |
+
+Orden: cronológico por mes y día; los registros sin día van al final de su mes. Dentro del mismo día el orden no está garantizado.
+
+Errores (`ok: false`): falta `anio` o no es entero, `mes` no válido, no existe la pestaña del año.
+
+Cómo lee: carga la pestaña entera de una vez (`getDisplayValues` + `getValues`), busca celdas cuyo texto sea `"<MES> - <tipo>"` con un mes de `MONTH_NAMES`, se salta la fila de cabecera y lee día/concepto/cantidad (columnas del título, +1 y +2) hasta la primera fila con las tres vacías (el hueco antes del total). Los totales no se leen: si hacen falta, los suma el cliente.
+
+El cliente rechaza la respuesta entera (fallo de formato) si `ok` no es `true` ni `false`, si `data.records` no es un array o si algún registro no cumple los tipos de la tabla (`mes` debe ser una de las abreviaturas).
+
+### Formato de `data` en `first_load`
+
+Array de grupos `{ title, data: [{ value, print }] }`. Los `title` son identificadores para el cliente: **renombrarlos en el script deja a la app sin esas opciones**, sin que falle el build.
+
+| `title` | Uso en el cliente |
+|---|---|
+| `Gasto` | Lista de categorías, en ese orden. `value` = `tipoGasto`, `print` = etiqueta |
+| `Ingresos` | `value` del primer elemento = `tipoGasto` de Ingreso. La etiqueta del selector es del cliente |
+| `Ahorro` | `value` del primer elemento = `tipoGasto` de Inversión. La etiqueta del selector es del cliente |
+
+El cliente rechaza la respuesta entera si `ok` no es `true`, si falta alguno de los tres grupos, si alguno está vacío, si un `value` o `print` no es un texto no vacío, o si hay `value` repetidos dentro de un grupo.
 
 ## Almacenamiento local
 
 - `localStorage['api-cuentas-token']`: el token. **No renombrar la clave**, o los usuarios con la app instalada perderán el token guardado.
+- `localStorage['api-cuentas-catalogo']`: el `data` de la última respuesta válida de `first_load`. Si no es válido, se ignora.
+- `localStorage['api-cuentas-registros-<anio>']`: los `records` de la última respuesta válida de `records` para ese año. Si no es válido, se ignora.
