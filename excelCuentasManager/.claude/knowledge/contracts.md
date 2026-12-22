@@ -1,6 +1,6 @@
 # Contratos con el Apps Script / Google Sheets
 
-Verificado: 2026-12-22 (lado cliente, contra MainForm.vue, config.ts, catalogo.ts y registros.ts) y 2026-12-22 (lado servidor, contra el código del Apps Script que pegó el usuario). El código del Apps Script **no está en este repo** (contiene el token): lo del lado servidor puede quedarse desfasado si se cambia el script.
+Verificado: 2026-12-22 (lado cliente, contra MainForm.vue, useEnvio.ts, config.ts, catalogo.ts y registros.ts) y 2026-12-22 (lado servidor, contra el código del Apps Script que pegó el usuario). El código del Apps Script **no está en este repo** (contiene el token): lo del lado servidor puede quedarse desfasado si se cambia el script.
 
 > ⚠️ Cambiar cualquier cosa de este documento puede hacer que los movimientos no se guarden, o se guarden en otro sitio, **sin que falle el build**. Cualquier cambio aquí requiere cambiar también el Apps Script y/o la hoja.
 
@@ -19,7 +19,7 @@ Verificado: 2026-12-22 (lado cliente, contra MainForm.vue, config.ts, catalogo.t
 | `mes` | string | `ENE` `FEB` `MAR` `ABR` `MAY` `JUN` `JUL` `AGO` `SEP` `OCT` `NOV` `DIC` (exactamente así) |
 | `dia` | number | 1–31 |
 | `tipoGasto` | string | Ver tabla siguiente; **texto exacto, con mayúsculas y tildes** |
-| `concepto` | string | Texto libre (se le quitan los espacios de los extremos) |
+| `concepto` | string | Texto libre (se le quitan los espacios de los extremos). Nunca vacío: si el usuario no escribe nada, el nombre visible de la categoría (`print`) o "Ingreso"/"Inversión" |
 | `cantidad` | number | > 0, con hasta 2 decimales, separador `.` |
 
 ### Valores de `tipoGasto`

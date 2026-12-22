@@ -1,4 +1,6 @@
-// Iconos de línea (viewBox 24x24). El color lo hereda del texto (currentColor).
+// Dibujos de todos los iconos de la app, como trazos SVG (viewBox 24x24). Los pinta
+// components/AppIcon.vue; el color lo heredan del texto (currentColor). Son propios para no
+// añadir una librería de iconos.
 export const icons = {
   cart: 'M3 4h2l2.5 11h10L20 7H5.7M9 18.5a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 1 0 0-2.5M16 18.5a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 1 0 0-2.5',
   sun: 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
@@ -24,6 +26,8 @@ export const icons = {
   close: 'M7 7l10 10M17 7L7 17',
   calendar:'M4 6h16v14H4zM4 10h16M8 3.5V7M16 3.5V7',
   settings: 'M4 7h8M16 7h4M4 17h4M12 17h8M14 5a2 2 0 1 0 0 4a2 2 0 1 0 0-4M10 15a2 2 0 1 0 0 4a2 2 0 1 0 0-4',
+  ojo: 'M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6',
+  ojoTachado: 'M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M4 4l16 16',
   filter: 'M4 5h16l-6 7.5V19l-4-2v-4.5z',
   chevronLeft: 'M15 6l-6 6 6 6',
   chevronRight: 'M9 6l6 6-6 6',
@@ -33,4 +37,5 @@ export const icons = {
   refresh: 'M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 3.5v4h-4'
 } as const
 
+/** Nombre válido de icono: cualquiera de las claves de `icons`. */
 export type IconName = keyof typeof icons

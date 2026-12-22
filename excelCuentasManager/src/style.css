@@ -1,3 +1,5 @@
+/* Estilos globales: colores (variables), fuente y foco. Los estilos de cada pieza van en su
+   .vue, y los que comparten varias, en src/estilos/. */
 :root {
   --brand: #107490;
   --brand-dark: #095266;
@@ -5,7 +7,7 @@
   --ink: #1a2744;
   --muted: #5e6b7a;
   --line: #d0d5dd;
-  /* Alto del selector inferior de pantallas (App.vue) */
+  /* Alto del selector inferior de pantallas (BarraNavegacion.vue) */
   --nav-alto: calc(62px + env(safe-area-inset-bottom));
 
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
