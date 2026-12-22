@@ -12,6 +12,8 @@ const props = defineProps<{
   /** Año y mes (0-11) mostrados; sirven para saber el día de la semana. */
   anio: number
   mes: number
+  /** true si encima hay movimientos sin guardar: no se dice "No hay movimientos". */
+  ocultarVacio?: boolean
 }>()
 
 // "Jueves 18"; si el día no existe en el mes, solo el número
@@ -48,7 +50,7 @@ const grupos = computed(() => {
 
 <template>
   <div>
-    <p v-if="!grupos.length" class="vacio">No hay movimientos</p>
+    <p v-if="!grupos.length && !ocultarVacio" class="vacio">No hay movimientos</p>
     <section v-for="g in grupos" :key="g.dia ?? 'sin-dia'">
       <h3>
         <span>{{ g.titulo }}</span>

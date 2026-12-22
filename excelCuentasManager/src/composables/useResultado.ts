@@ -3,15 +3,18 @@
 import { computed, ref } from 'vue'
 import { importe } from '../formato'
 
+/** Cómo ha acabado: guardado en la hoja, error, o guardado solo en el móvil. */
+export type EstadoResultado = 'ok' | 'err' | 'movil'
+
 /**
  * Estado de la tarjeta de resultado.
- * Efectos: la tarjeta de éxito programa un temporizador para cerrarse sola a los 6 s.
+ * Efectos: las tarjetas que no son de error programan un temporizador para cerrarse a los 6 s.
  * @returns las refs que pinta la interfaz, `cantidadGuardada` (con formato), `cerrarResultado`
- * y `mostrarResultado(ok, mensaje, conDatos)`
+ * y `mostrarResultado(estado, mensaje, conDatos)`
  */
 export function useResultado() {
   const showResult = ref(false)
-  const resultOk = ref(false)
+  const resultEstado = ref<EstadoResultado>('err')
   const resultConDatos = ref(false) // si la tarjeta muestra los datos del movimiento
   const result = ref('')
   const resultFecha = ref('')
@@ -31,19 +34,19 @@ export function useResultado() {
     showResult.value = false
   }
 
-  // El éxito se cierra solo; el error se queda hasta que se cierre o se vuelva a enviar
-  function mostrarResultado(ok: boolean, mensaje: string, conDatos = true) {
+  // El error se queda hasta que se cierre o se vuelva a enviar; lo demás se cierra solo
+  function mostrarResultado(estado: EstadoResultado, mensaje: string, conDatos = true) {
     resultConDatos.value = conDatos
-    resultOk.value = ok
+    resultEstado.value = estado
     result.value = mensaje
     showResult.value = true
     // Se anula el temporizador anterior para que no cierre antes de tiempo la tarjeta nueva
     if (resultTimer) clearTimeout(resultTimer)
-    if (ok) resultTimer = setTimeout(cerrarResultado, 6000)
+    if (estado !== 'err') resultTimer = setTimeout(cerrarResultado, 6000)
   }
 
   return {
-    showResult, resultOk, resultConDatos, result, resultFecha, resultTipoGasto, resultCantidad, resultConcepto,
+    showResult, resultEstado, resultConDatos, result, resultFecha, resultTipoGasto, resultCantidad, resultConcepto,
     cantidadGuardada, cerrarResultado, mostrarResultado
   }
 }

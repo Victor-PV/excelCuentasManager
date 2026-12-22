@@ -1,32 +1,39 @@
 <script setup lang="ts">
-// Marco de la app. Muestra una de las dos pantallas (MainForm = Nuevo, RegistrosView =
-// Registros) y la barra inferior. Se cambia con la barra o deslizando (composables/useDeslizar.ts),
-// siempre a través de cambiarPantalla().
-import { ref } from 'vue'
+// Marco de la app. Muestra una de las pantallas (MainForm = Nuevo, RegistrosView = Registros,
+// PendientesView = Pendientes) y la barra inferior. Se cambia con la barra, deslizando
+// (composables/useDeslizar.ts) o con "Ver" en la franja de pendientes, siempre a través de
+// cambiarPantalla().
+import { nextTick, ref } from 'vue'
 import BarraNavegacion from './components/BarraNavegacion.vue'
 import MainForm from './components/MainForm.vue'
+import PendientesView from './components/PendientesView.vue'
 import RegistrosView from './components/RegistrosView.vue'
+import { useCola } from './composables/useCola'
 import { useDeslizar } from './composables/useDeslizar'
-import type { Pantalla } from './pantallas'
+import { pantallas, type Pantalla } from './pantallas'
 
 const pantalla = ref<Pantalla>('nuevo')
 const formulario = ref<InstanceType<typeof MainForm> | null>(null)
+const vistaPendientes = ref<InstanceType<typeof PendientesView> | null>(null)
+const { cola } = useCola() // para el número de la barra
 
-// Las pantallas están "una al lado de la otra": Nuevo a la izquierda, Registros a la derecha.
+// Las pantallas están "una al lado de la otra", en el orden de la lista de pantallas.ts.
 // La transición desliza la que sale y la que entra en el sentido que toca.
-const transicion = ref<'a-registros' | 'a-nuevo'>('a-registros')
+const transicion = ref<'avanzar' | 'retroceder'>('avanzar')
 const desde = ref(0) // px desde los que arranca la transición (lo arrastrado al soltar)
+
+const posicion = (id: Pantalla) => pantallas.findIndex(p => p.id === id)
 
 // La pantalla a la que se iría arrastrando en ese sentido (o null si no hay)
 const destinoDe = (dx: number): Pantalla | null =>
-  dx < 0 ? (pantalla.value === 'nuevo' ? 'registros' : null) : (pantalla.value === 'registros' ? 'nuevo' : null)
+  pantallas[posicion(pantalla.value) + (dx < 0 ? 1 : -1)]?.id ?? null
 
 const { arrastre, arrastrando, alPulsar, alMover, alSoltar, terminarArrastre, alClicar, alPulsarCaptura } =
   useDeslizar(destinoDe, cambiarPantalla)
 
 function cambiarPantalla(id: Pantalla, arrastrado = 0) {
   if (id === pantalla.value) return
-  transicion.value = id === 'registros' ? 'a-registros' : 'a-nuevo'
+  transicion.value = posicion(id) > posicion(pantalla.value) ? 'avanzar' : 'retroceder'
   desde.value = arrastrado
   arrastre.value = 0
   pantalla.value = id
@@ -37,6 +44,13 @@ function cambiarPantalla(id: Pantalla, arrastrado = 0) {
 function irAAjustes() {
   cambiarPantalla('nuevo')
   formulario.value?.abrirAjustes()
+}
+
+// "Ver" de la franja: su botón desaparece con la pantalla, así que el foco pasa al título
+async function verPendientes() {
+  cambiarPantalla('pendientes')
+  await nextTick()
+  vistaPendientes.value?.enfocar()
 }
 </script>
 
@@ -58,14 +72,22 @@ function irAAjustes() {
       <!-- v-show y no v-if: así no se pierde lo escrito al cambiar de pantalla.
            Cada pantalla debe tener un único elemento raíz para que la transición funcione -->
       <Transition :name="transicion">
-        <MainForm ref="formulario" v-show="pantalla === 'nuevo'" />
+        <MainForm ref="formulario" v-show="pantalla === 'nuevo'" @pendientes="verPendientes" />
       </Transition>
       <Transition :name="transicion">
-        <RegistrosView v-show="pantalla === 'registros'" :activa="pantalla === 'registros'" @ajustes="irAAjustes" />
+        <RegistrosView
+          v-show="pantalla === 'registros'"
+          :activa="pantalla === 'registros'"
+          @ajustes="irAAjustes"
+          @pendientes="verPendientes"
+        />
+      </Transition>
+      <Transition :name="transicion">
+        <PendientesView ref="vistaPendientes" v-show="pantalla === 'pendientes'" :activa="pantalla === 'pendientes'" />
       </Transition>
     </div>
 
-    <BarraNavegacion :pantalla="pantalla" @cambiar="cambiarPantalla" />
+    <BarraNavegacion :pantalla="pantalla" :sin-guardar="cola.length" @cambiar="cambiarPantalla" />
   </div>
 </template>
 

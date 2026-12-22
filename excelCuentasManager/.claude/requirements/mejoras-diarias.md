@@ -320,6 +320,19 @@ Alto.
 6. [P] **Pendientes en Registros**: f. ¿Cuentan en los totales y el balance? Propuesta: **no** cuentan en los totales, pero aparecen en la lista con la marca. Y: ¿cuentan en frecuentes? Propuesta: no.
 7. [P] **Reintento manual**: un botón "Reintentar envío" en la cola. Propuesta: sí.
 
+### Decisiones para implementar (2026-12-22)
+- **Duplicados: no se controlan por ahora (decisión del usuario).** Es una app personal y el usuario acepta que, si una petición llega a la hoja pero se pierde la respuesta, el reintento pueda duplicar la fila; lo borrará a mano. Por tanto: **sin cambios en el Apps Script ni en el payload** (no hay campo `id`), y un error de red tras enviar se trata como pendiente y **se reintenta solo** (no hay estado "pendiente de confirmar"). Sustituye a la propuesta (c) y deja la (a) para más adelante. RF6.5 y CA6.3 quedan en suspenso.
+- **Cuándo se encola**: si `navigator.onLine` es falso al confirmar, se encola sin intentar el envío; si el `fetch` falla (no llega o no vuelve respuesta) o la respuesta no es JSON, también se encola. Si el servidor responde `ok: false` en un envío normal desde el formulario: tarjeta roja, el formulario conserva lo escrito y el movimiento **no** se queda en la cola (decisión posterior al plan, para corregir p. ej. el token y reenviar sin reescribir). Solo un movimiento que ya estaba en la cola y se rechaza al reintentarlo queda como **rechazado** ("No guardado") con su motivo: no se reintenta solo y se puede reintentar o descartar a mano. El movimiento se guarda en la cola antes del POST y se quita si sale bien o se rechaza, para no perderlo si la app se cierra durante "Enviando…".
+- **Estados de un movimiento en la cola**: pendiente, enviando (solo en memoria) y rechazado (con motivo).
+- **Reintentos automáticos**, de uno en uno, en orden de llegada y sin dos tandas a la vez: al volver la red (evento `online`), al abrir la app y al volver a ella (`visibilitychange`), y después de cada envío que sale bien. Más un botón "Reintentar" manual. Sin Background Sync: con la app cerrada no se envía nada.
+- **Al reenviar**: se usa el token guardado en ese momento (no el de cuando se encoló) y se valida el `tipoGasto` contra el catálogo actual; si ya no existe, pasa a rechazado ("La categoría ya no existe"). Los datos (fecha, concepto, cantidad) son los confirmados, sin cambios.
+- **Sin token** al reenviar: no se intenta; siguen pendientes.
+- **Persistencia**: `localStorage`, clave nueva `api-cuentas-pendientes` (documentarla en contracts.md). Si los datos guardados no son válidos, se ignoran sin romper la app. Sobrevive a cerrar la app.
+- **En Nuevo**: al encolar, en vez de la tarjeta roja, una tarjeta azul "Guardado en el móvil" con los datos y "se enviará al volver la conexión"; el formulario se vacía como tras un guardado (concepto y cantidad). Mientras haya cola, una franja discreta bajo la cabecera: "Sin conexión · N pendientes" (o "N pendientes de enviar" si hay red) con "Ver"; si hay rechazados, se indica. "Ver" abre la lista de la cola: cada movimiento con fecha, concepto, categoría, importe y estado (y motivo si es rechazado), con "Descartar" (pide confirmación) y un "Reintentar" general. Cuando se envía un pendiente, se muestra brevemente que se ha guardado (o simplemente baja el contador; decidirlo en el plan sin añadir ruido).
+- **En Registros**: los pendientes y rechazados del año y mes mostrados aparecen en la lista de Movimientos con una marca ("⏱ Pendiente" / "No guardado"), **no cuentan** en tarjetas, balance, comparativas, desglose, vista anual ni búsqueda. Cuando la cola envía algo con éxito y Registros está a la vista, se vuelve a pedir el año para que aparezca ya guardado.
+- **Gastos frecuentes** (aún sin implementar): los pendientes no cuentan en ellos.
+- Confirmación antes de enviar: se mantiene igual (también sin red).
+
 ---
 
 ## 7. Vista anual con gráfico de gasto por mes
@@ -460,21 +473,21 @@ Solo estas dos bloquean de verdad; el resto tienen propuesta por defecto:
 - [ ] Actualizar `features.md` y `architecture.md` (manifest y parámetro)
 
 ### 6. Guardar sin conexión
-- [ ] **Decidir (usuario)**: duplicados con cambio en el Apps Script (opción a) o confirmación manual sin cambios (opción c)
-- [ ] **Decidir (usuario)**: pendientes en totales y frecuentes (propuesta: no)
-- [ ] **Decidir (usuario)**: reintento solo con la app abierta o con Background Sync (propuesta: solo abierta)
-- [ ] Definir los estados de un movimiento en la cola (pendiente, enviando, no guardado, pendiente de confirmar)
-- [ ] Guardar la cola en el navegador al fallar un envío por red
-- [ ] Reintentar al volver la red, al abrir la app y con el botón "Reintentar envío"
-- [ ] Distinguir `ok: false` (reintento seguro) de error de red (ambiguo)
-- [ ] Mostrar el contador de pendientes en Nuevo y en Registros
-- [ ] Mostrar los pendientes en la lista de Registros con su marca
-- [ ] Validar el `tipoGasto` contra el catálogo actual al reenviar
-- [ ] **(Usuario, si se elige la opción a)** Cambiar el Apps Script: campo `id`, comprobación de duplicados y `LockService`
-- [ ] **(Usuario, si se elige la opción a)** Actualizar `contracts.md` con el nuevo campo y la respuesta
-- [ ] Probar con modo avión: guardar, cerrar la app, volver la red y comprobar en la hoja que no hay duplicados
-- [ ] Probar la pérdida de respuesta (red cortada justo tras enviar)
-- [ ] Actualizar `features.md` (ya no dice "No hay cola offline") y `decisions.md`
+- [x] **Decidir (usuario)**: duplicados con cambio en el Apps Script (opción a) o confirmación manual sin cambios (opción c): ninguna; no se controlan por ahora (2026-12-22)
+- [x] **Decidir (usuario)**: pendientes en totales y frecuentes: no cuentan
+- [x] **Decidir (usuario)**: reintento solo con la app abierta o con Background Sync: solo con la app abierta
+- [x] Definir los estados de un movimiento en la cola (pendiente, enviando, rechazado; sin "pendiente de confirmar")
+- [x] Guardar la cola en el navegador (antes de cada envío; se quita si el servidor responde)
+- [x] Reintentar al volver la red, al abrir la app y con el botón "Reintentar"
+- [x] Distinguir `ok: false` (no se reintenta solo) de error de red (se reintenta)
+- [x] Mostrar el contador de pendientes en Nuevo y en Registros
+- [x] Mostrar los pendientes en la lista de Registros con su marca
+- [x] Validar el `tipoGasto` contra el catálogo actual al reenviar
+- [ ] ~~**(Usuario, si se elige la opción a)** Cambiar el Apps Script: campo `id`, comprobación de duplicados y `LockService`~~ (descartada por ahora)
+- [ ] ~~**(Usuario, si se elige la opción a)** Actualizar `contracts.md` con el nuevo campo y la respuesta~~ (descartada por ahora)
+- [ ] Probar con modo avión en el móvil: guardar, cerrar la app, volver la red y comprobar la hoja
+- [ ] Probar en el móvil la pérdida de respuesta (red cortada justo tras enviar)
+- [x] Actualizar `features.md` (ya no dice "No hay cola offline") y `decisions.md`
 
 ### 7. Vista anual
 - [x] Decidir librería o propia: propia, con botones y CSS

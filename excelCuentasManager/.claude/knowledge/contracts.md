@@ -1,6 +1,6 @@
 # Contratos con el Apps Script / Google Sheets
 
-Verificado: 2026-12-22 (lado cliente, contra MainForm.vue, useEnvio.ts, config.ts, catalogo.ts y registros.ts) y 2026-12-22 (lado servidor, contra el código del Apps Script que pegó el usuario). El código del Apps Script **no está en este repo** (contiene el token): lo del lado servidor puede quedarse desfasado si se cambia el script.
+Verificado: 2026-12-22 (lado cliente, contra MainForm.vue, envio.ts, cola.ts, config.ts, catalogo.ts y registros.ts) y 2026-12-22 (lado servidor, contra el código del Apps Script que pegó el usuario). El código del Apps Script **no está en este repo** (contiene el token): lo del lado servidor puede quedarse desfasado si se cambia el script.
 
 > ⚠️ Cambiar cualquier cosa de este documento puede hacer que los movimientos no se guarden, o se guarden en otro sitio, **sin que falle el build**. Cualquier cambio aquí requiere cambiar también el Apps Script y/o la hoja.
 
@@ -21,6 +21,8 @@ Verificado: 2026-12-22 (lado cliente, contra MainForm.vue, useEnvio.ts, config.t
 | `tipoGasto` | string | Ver tabla siguiente; **texto exacto, con mayúsculas y tildes** |
 | `concepto` | string | Texto libre (se le quitan los espacios de los extremos). Nunca vacío: si el usuario no escribe nada, el nombre visible de la categoría (`print`) o "Ingreso"/"Inversión" |
 | `cantidad` | number | > 0, con hasta 2 decimales, separador `.` |
+
+El único sitio que hace el `POST` es [src/envio.ts](../../src/envio.ts). Los movimientos de la cola sin conexión se envían con este mismo payload: su `id`, su `motivo` y su `causa` no viajan.
 
 ### Valores de `tipoGasto`
 
@@ -58,7 +60,7 @@ El catálogo vive en `MAIN_COMBO` (`constants.gs`) y el cliente lo lee con `GET 
 4. Desde dos filas por debajo del título, baja por esa columna hasta la primera celda vacía y escribe tres columnas: `"DD."` (día con cero delante), `concepto`, `cantidad`. Si la celda siguiente al hueco tiene contenido (la fila de total), inserta antes una fila nueva para mantener un hueco libre encima del total.
 5. Pinta en cebra (`#efefef` / `#ffffff`) las columnas D–O de la fila escrita y de la siguiente.
 
-No usa `LockService`: dos envíos simultáneos podrían escribir en la misma fila.
+No usa `LockService`: dos envíos simultáneos podrían escribir en la misma fila. Por eso el cliente pone sus envíos en fila y nunca hace dos `POST` a la vez (dentro de una misma pestaña). Tampoco es idempotente: cada petición que recibe escribe una fila, así que reintentar un envío cuya respuesta se perdió lo duplica (aceptado, ver [decisions.md](decisions.md)).
 
 La constante `MONTH_NAMES` del script coincide con lo que envía la app (`ENE`…`DIC`; se corrigió el 2026-12-22, antes decía `SEPT` y `DEC`). `doPost` no la usa para validar; `records` sí.
 
@@ -77,9 +79,9 @@ JSON. Hay dos formas:
 | `cantidad`, `concepto` | `ok` | Los mismos valores enviados. Se muestran en la tarjeta. Si falta alguno (o `tipoGasto`), se muestra lo enviado |
 | `error` | `!ok` | `"Token incorrecto, introduce el correcto"` o `"Error guardando el registro."` (no se encontró el bloque o no hubo hueco en 1000 filas). Se muestra en la tarjeta de error, bajo "No se ha podido guardar" |
 
-**Excepción** (hoja no encontrada o cualquier error de JavaScript, p. ej. pestaña del año inexistente): `{ status: 'error', messsage: "Error: ..." }`, con `messsage` escrito con tres `s` y **sin `ok` ni `error`**. El cliente lo trata como fallo y, desde el 2026-12-22, muestra ese texto sin el "Error: " inicial (`motivoDeError` en [useEnvio.ts](../../src/composables/useEnvio.ts), que acepta `error`, `messsage` o `message`). Antes mostraba `undefined`. Corregir la errata en el script no rompería nada.
+**Excepción** (hoja no encontrada o cualquier error de JavaScript, p. ej. pestaña del año inexistente): el script respondía `{ status: 'error', messsage: "Error: ..." }`, con `messsage` escrito con tres `s` y **sin `ok` ni `error`**. El usuario dice que **ya ha corregido la errata** en el script (2026-12-22), así que ahora debería llegar `message` **(no verificado contra el código del script)**. El cliente lo trata como fallo y muestra ese texto sin el "Error: " inicial (`motivoDeError` en [envio.ts](../../src/envio.ts), que acepta `error`, `messsage` o `message`; se deja `messsage` por si se despliega una versión antigua del script). Antes del 2026-12-22 la app mostraba `undefined`.
 
-Errores del lado del cliente (no vienen del script): si la petición no llega, "No hay conexión o el servidor no responde"; si la respuesta no es JSON, "Respuesta no válida del servidor".
+Errores del lado del cliente (no vienen del script): si la petición no llega o tarda más de 60 s, "No hay conexión o el servidor no responde"; si la respuesta no es JSON, "Respuesta no válida del servidor". En los dos casos el movimiento se queda en la cola como pendiente, con su `causa` (el texto se ve en la pantalla Pendientes al reintentar). Cualquier JSON sin `ok: true` cuenta como rechazo.
 
 ## Lectura (`doGet`)
 
@@ -129,3 +131,4 @@ El cliente rechaza la respuesta entera si `ok` no es `true`, si falta alguno de 
 - `localStorage['api-cuentas-token']`: el token. **No renombrar la clave**, o los usuarios con la app instalada perderán el token guardado.
 - `localStorage['api-cuentas-catalogo']`: el `data` de la última respuesta válida de `first_load`. Si no es válido, se ignora.
 - `localStorage['api-cuentas-registros-<anio>']`: los `records` de la última respuesta válida de `records` para ese año. Si no es válido, se ignora.
+- `localStorage['api-cuentas-pendientes']`: la cola de movimientos que no consta que estén en la hoja ([src/cola.ts](../../src/cola.ts)). Array en orden de llegada de `{ id, anio, mes, dia, tipoGasto, concepto, cantidad, motivo, causa? }`. Todo envío del formulario se guarda aquí **antes** del `POST` y se quita cuando el servidor responde (guardado o rechazado). `motivo: null` = pendiente; texto = rechazado al reintentarlo desde la cola. `causa` es el último intento fallido de un pendiente: `"sin-conexion"` (la petición no llegó), `"sin-respuesta"` (cortada a los 60 s) o `"respuesta-no-valida"` (llegó una respuesta que no es JSON). Es opcional y no se valida: si falta (nunca intentado, o cola del formato anterior) cuenta como `"sin-conexion"`. El token no se guarda aquí. Los elementos no válidos se ignoran; con la cola vacía se borra la clave. **No renombrar la clave ni los campos**: se perderían movimientos sin enviar.

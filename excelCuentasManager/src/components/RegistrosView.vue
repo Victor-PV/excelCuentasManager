@@ -5,9 +5,11 @@
 // en components/registros/. También coordina la vista (useResumenMes) con el mes mostrado
 // (useRegistros), que no se conocen entre sí. El modo búsqueda (composables/useBusqueda.ts)
 // sustituye todo lo de debajo de la cabecera sin tocar la vista ni el filtro.
+// Los movimientos sin guardar (composables/useCola.ts) van aparte y no entran en ningún cálculo.
 import { computed, watch } from 'vue'
 import AppIcon from './AppIcon.vue'
 import AvisoFallo from './AvisoFallo.vue'
+import FranjaPendientes from './cola/FranjaPendientes.vue'
 import BarraBusqueda from './registros/BarraBusqueda.vue'
 import CifrasAnio from './registros/CifrasAnio.vue'
 import DesgloseGastos from './registros/DesgloseGastos.vue'
@@ -15,11 +17,13 @@ import FiltroTipos from './registros/FiltroTipos.vue'
 import GraficoAnual from './registros/GraficoAnual.vue'
 import LineaBalance from './registros/LineaBalance.vue'
 import ListaMovimientos from './registros/ListaMovimientos.vue'
+import PendientesMes from './registros/PendientesMes.vue'
 import ResultadosBusqueda from './registros/ResultadosBusqueda.vue'
 import SelectorMes from './registros/SelectorMes.vue'
 import SelectorVista from './registros/SelectorVista.vue'
 import TarjetasResumen from './registros/TarjetasResumen.vue'
 import { useBusqueda } from '../composables/useBusqueda'
+import { useCola } from '../composables/useCola'
 import { useRegistros } from '../composables/useRegistros'
 import { useResumenAnio } from '../composables/useResumenAnio'
 import { useResumenMes } from '../composables/useResumenMes'
@@ -33,6 +37,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   /** El usuario pide ir a Ajustes porque no hay token. */
   ajustes: []
+  /** El usuario pide ver la pantalla Pendientes desde la franja. */
+  pendientes: []
 }>()
 
 const { anio, mes, hayToken, movimientos, cargando, aviso, descargar, mover, moverAnio, verMes, volverA, enMesActual, irAMesActual, anterior, anteriorPendiente } =
@@ -42,6 +48,18 @@ const { tarjetas, balance, ahorro, totalGastos, vista, seleccion, filtrarPor, fi
   useResumenMes(movimientos, mes, anio, anterior, anteriorPendiente)
 
 const resumenAnio = useResumenAnio(movimientos, anio)
+
+// ---- Cola sin conexión ----
+const { movimientosEnCola, tandasConEnvios } = useCola()
+// Solo para pintarlos en Movimientos: no se mezclan con "movimientos", así no suman en nada
+const pendientesDelMes = computed(() =>
+  movimientosEnCola.value.filter(m => m.anio === anio.value && m.mes === MESES[mes.value])
+)
+// La cola ha guardado algo con la pantalla a la vista: se pide el año para verlo ya en la lista
+// (si no está a la vista, se pide igualmente al entrar)
+watch(tandasConEnvios, () => {
+  if (props.activa) descargar()
+})
 
 const {
   abierta: buscando,
@@ -123,6 +141,8 @@ watch(textoBuscado, () => window.scrollTo(0, 0))
       </div>
     </header>
 
+    <FranjaPendientes @ver="emit('pendientes')" />
+
     <div v-if="!hayToken" class="sin-token">
       <p>Para ver tus registros, guarda tu token en Ajustes.</p>
       <button type="button" @click="emit('ajustes')">Ir a Ajustes</button>
@@ -156,6 +176,9 @@ watch(textoBuscado, () => window.scrollTo(0, 0))
 
         <SelectorVista v-model="vista" />
 
+        <!-- Sin datos del año (p. ej. sin conexión y sin copia) lo pendiente se ve igualmente -->
+        <PendientesMes v-if="vista === 'movimientos' && movimientos === null" :movimientos="pendientesDelMes" />
+
         <p v-if="movimientos === null" class="vacio">{{ cargando ? 'Cargando…' : `No hay datos de ${anio}` }}</p>
 
         <template v-else-if="vista === 'movimientos'">
@@ -166,7 +189,13 @@ watch(textoBuscado, () => window.scrollTo(0, 0))
             :numero="filtrados.length"
             :total="sumaFiltrada"
           />
-          <ListaMovimientos :movimientos="filtrados" :anio="anio" :mes="mes" />
+          <PendientesMes :movimientos="pendientesDelMes" />
+          <ListaMovimientos
+            :movimientos="filtrados"
+            :anio="anio"
+            :mes="mes"
+            :ocultar-vacio="pendientesDelMes.length > 0"
+          />
         </template>
 
         <DesgloseGastos v-else-if="vista === 'desglose'" :categorias="categoriasDelMes" :total="totalGastos" @elegir="filtrarPor" />

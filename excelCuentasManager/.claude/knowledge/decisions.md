@@ -2,6 +2,16 @@
 
 Registro breve de decisiones tomadas y su motivo, para no volver a debatirlas. La más reciente va arriba. Formato: fecha · decisión · motivo · alternativas descartadas.
 
+## 2026-12-22 · Pendientes es una tercera pestaña
+- **Decisión**: pestaña fija "Pendientes" con insignia, que sustituye al diálogo de la cola; "Ver" de la franja lleva a ella. La navegación se calcula por el orden de `pantallas` (sin casos por pantalla). Reintentar uno es una tanda limitada a ese `id`; mientras hay una tanda, los botones de reintentar están deshabilitados. La cola guarda la `causa` del fallo (tres valores) como campo opcional sin validar.
+- **Motivo**: un sitio siempre a mano para ver lo que no está en la hoja; deshabilitar es más simple que encolar peticiones; validar `causa` descartaría las colas antiguas.
+- **Descartado**: mantener además el diálogo (dos sitios para lo mismo); casos especiales para tres pantallas; historial de enviados.
+
+## 2026-12-22 · Cola sin conexión, sin controlar duplicados
+- **Decisión**: cada movimiento confirmado se guarda en `localStorage` antes de enviarlo; lo que no se puede enviar se reintenta solo con la app abierta. **No se controlan duplicados**: un fallo de red, una respuesta no válida o cerrar la app durante "Enviando…" dejan el movimiento como pendiente aunque el script pudiera haberlo guardado. Sin cambios en el Apps Script ni en el payload. Un rechazo en un envío normal no entra en la cola y conserva el formulario; solo un rechazo al reintentar desde la cola queda como "No guardado". Los envíos van en fila, de uno en uno, con un corte a los 60 s. Los pendientes se ven aparte y no cuentan en ninguna cifra.
+- **Motivo**: es una app personal; el usuario prefiere una fila repetida, que borra a mano, a perder un movimiento. Con un token mal puesto, se corrige y se vuelve a pulsar Guardar sin reescribir. El script no tiene `LockService`, así que dos `POST` a la vez podrían pisarse.
+- **Descartado**: `id` por movimiento en el script (se deja para más adelante); estado "pendiente de confirmar"; guardar en la cola solo cuando el envío falla (se perdería al cerrar la app a mitad); buscar el movimiento en `records` antes de reintentar (dos cafés iguales parecerían uno); Background Sync (necesita un service worker propio); IndexedDB; contar los pendientes en los totales.
+
 ## 2026-12-22 · Búsqueda en el año, aparte del filtro
 - **Decisión**: modo búsqueda desde una lupa en la cabecera, que sustituye todo lo de debajo. Busca en el año mostrado e **ignora el filtro de categorías** (no lo aplica ni lo borra). Comparación sin mayúsculas ni diacríticos (NFD), **salvo la ñ, que se conserva como letra propia**. Desde 2 caracteres. La ✕ vuelve al mes y año desde los que se abrió.
 - **Motivo**: el propio texto permite buscar por categoría, y un filtro que no se ve confundiría; no ocupa sitio mientras no se usa; escribir sin tildes en el móvil es lo habitual, pero en español la ñ es otra letra ("ano" no es "año").

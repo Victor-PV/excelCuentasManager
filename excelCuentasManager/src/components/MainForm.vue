@@ -1,11 +1,12 @@
 <script setup lang="ts">
 // Pantalla "Nuevo": alta de un movimiento. Este componente guarda lo que se va rellenando,
 // valida y monta lo que se envía; cada bloque de la pantalla está en components/nuevo/ y la
-// lógica en composables/ (token, catálogo, resultado y envío).
+// lógica en composables/ (token, catálogo, resultado, envío y cola sin conexión).
 // Expone abrirAjustes(), que App.vue llama cuando Registros pide el token.
 import { computed, ref } from 'vue'
 import AppIcon from './AppIcon.vue'
 import AvisoFallo from './AvisoFallo.vue'
+import FranjaPendientes from './cola/FranjaPendientes.vue'
 import BarraCantidad from './nuevo/BarraCantidad.vue'
 import DialogoConfirmar from './nuevo/DialogoConfirmar.vue'
 import PanelAjustes from './nuevo/PanelAjustes.vue'
@@ -16,10 +17,12 @@ import TarjetaResultado from './nuevo/TarjetaResultado.vue'
 import { catalogoActual, type Catalogo } from '../catalogo'
 import { iconoGasto } from '../categorias'
 import { useCatalogoRemoto } from '../composables/useCatalogoRemoto'
-import { useEnvio, type MovimientoEnvio } from '../composables/useEnvio'
+import { useCola } from '../composables/useCola'
+import { useEnvio } from '../composables/useEnvio'
 import { useResultado } from '../composables/useResultado'
 import { useToken } from '../composables/useToken'
 import { MESES } from '../config'
+import type { MovimientoEnvio } from '../envio'
 import {
   fechaSeleccionada,
   parseCantidad,
@@ -33,6 +36,13 @@ import {
 // ---- Token / ajustes ----
 const { token, tokenInput, showAjustes, guardarToken, toggleAjustes, abrirAjustes } = useToken(() => cargarCatalogo())
 defineExpose({ abrirAjustes })
+const emit = defineEmits<{
+  /** El usuario pide ver la pantalla Pendientes desde la franja. */
+  pendientes: []
+}>()
+
+// Solo para volver a medir las categorías cuando aparece o desaparece la franja de pendientes
+const { cola } = useCola()
 
 // ---- Lo que se rellena ----
 // Vive aquí, y no en cada bloque, para montar el envío y para vaciar solo lo que toca al guardar
@@ -78,7 +88,7 @@ const textoBoton = computed(() => {
 // ---- Confirmación, envío y resultado ----
 const resultado = useResultado()
 const {
-  showResult, resultOk, resultConDatos, result, resultFecha, resultTipoGasto, resultConcepto,
+  showResult, resultEstado, resultConDatos, result, resultFecha, resultTipoGasto, resultConcepto,
   cantidadGuardada, cerrarResultado, mostrarResultado
 } = resultado
 // Categoría con su nombre e icono de la app, si se reconoce
@@ -115,7 +125,7 @@ function handleSubmit() {
   }
   const cantidad = parseCantidad(cantidadTexto.value)
   if (cantidad === null) {
-    mostrarResultado(false, 'Escribe una cantidad válida', false)
+    mostrarResultado('err', 'Escribe una cantidad válida', false)
     return
   }
 
@@ -123,7 +133,7 @@ function handleSubmit() {
   const payload: MovimientoEnvio = {
     token: token.value,
     anio: fecha.getFullYear(),
-    mes: MESES[fecha.getMonth()],
+    mes: MESES[fecha.getMonth()]!, // getMonth() siempre es 0-11
     dia: fecha.getDate(),
     tipoGasto: tipoGasto.value,
     concepto: concepto.value.trim() || conceptoPorDefecto.value,
@@ -145,6 +155,8 @@ function handleSubmit() {
 
     <AvisoFallo v-if="avisoCatalogo" :mensaje="avisoCatalogo" :cargando="cargandoCatalogo" @reintentar="cargarCatalogo" />
 
+    <FranjaPendientes @ver="emit('pendientes')" />
+
     <form :class="{ enviando: loading }" @submit.prevent="handleSubmit">
       <fieldset :disabled="loading">
         <!-- Orden pensado para el pulgar: lo menos usado arriba, lo principal en la barra inferior -->
@@ -155,7 +167,7 @@ function handleSubmit() {
           v-model="categoria"
           v-model:verTodas="verTodas"
           :categorias="categorias"
-          :bloques-encima="Number(showAjustes) + Number(!!avisoCatalogo)"
+          :bloques-encima="Number(showAjustes) + Number(!!avisoCatalogo) + Number(cola.length > 0)"
         />
 
         <SelectorFecha v-model:modo="modoFecha" v-model:fecha="fechaOtra" :abajo="tipo !== 'gasto'" />
@@ -182,7 +194,7 @@ function handleSubmit() {
 
     <TarjetaResultado
       :visible="showResult"
-      :ok="resultOk"
+      :estado="resultEstado"
       :mensaje="result"
       :con-datos="resultConDatos"
       :cantidad="cantidadGuardada"

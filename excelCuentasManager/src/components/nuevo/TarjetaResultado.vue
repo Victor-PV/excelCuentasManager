@@ -1,17 +1,18 @@
 <script setup lang="ts">
-// Tarjeta flotante con el resultado del envío (verde si se ha guardado, roja si no). No bloquea
-// el formulario. Los datos y el cierre automático están en composables/useResultado.ts.
+// Tarjeta flotante con el resultado del envío (verde si se ha guardado, roja si no, azul si se ha
+// quedado en el móvil). No bloquea el formulario. Los datos y el cierre están en useResultado.ts.
 // Va en body (Teleport), para que se vea aunque se cambie de pantalla mientras se envía. Además,
 // dentro de una pantalla que se está deslizando (transform), position: fixed no iría fijo a la ventana.
 import AppIcon from '../AppIcon.vue'
+import type { EstadoResultado } from '../../composables/useResultado'
 import type { CategoriaVista } from '../../formulario'
 
 defineProps<{
   /** Si la tarjeta se ve. */
   visible: boolean
-  /** true = guardado; false = error. */
-  ok: boolean
-  /** Con éxito es el título; con error, el motivo. */
+  /** Guardado en la hoja, error o guardado en el móvil. */
+  estado: EstadoResultado
+  /** Con éxito es el título; con error, el motivo; en el móvil, la explicación. */
   mensaje: string
   /** Si se muestran los datos del movimiento (no, p. ej., con una cantidad no válida). */
   conDatos: boolean
@@ -34,11 +35,11 @@ const emit = defineEmits<{
 <template>
   <Teleport to="body">
   <Transition name="aviso">
-    <div v-if="visible" class="result" :class="ok ? 'ok' : 'err'" :role="ok ? 'status' : 'alert'">
-      <span class="result-icon"><AppIcon :name="ok ? 'check' : 'alert'" /></span>
+    <div v-if="visible" class="result" :class="estado" :role="estado === 'err' ? 'alert' : 'status'">
+      <span class="result-icon"><AppIcon :name="estado === 'ok' ? 'check' : estado === 'movil' ? 'movil' : 'alert'" /></span>
       <div class="result-body">
-        <span class="result-title">{{ ok ? mensaje : 'No se ha podido guardar' }}</span>
-        <span v-if="!ok" class="result-reason">{{ mensaje }}</span>
+        <span class="result-title">{{ estado === 'ok' ? mensaje : estado === 'movil' ? 'Guardado en el móvil' : 'No se ha podido guardar' }}</span>
+        <span v-if="estado !== 'ok'" class="result-reason">{{ mensaje }}</span>
         <span v-if="conDatos" class="result-amount">{{ cantidad }} €</span>
         <span v-if="conDatos" class="result-concept">{{ concepto }}</span>
         <span v-if="conDatos" class="result-tags">
@@ -92,6 +93,13 @@ const emit = defineEmits<{
   --tono-fondo: rgba(252, 198, 194, 0.55);
   --tono-borde: #dc7a73;
   --tono-texto: #5c110c;
+}
+
+.result.movil {
+  --tono: var(--brand);
+  --tono-fondo: rgba(185, 222, 236, 0.6);
+  --tono-borde: #4f9db6;
+  --tono-texto: #08394a;
 }
 
 .result-icon {
