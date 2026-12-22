@@ -22,10 +22,11 @@ Pensada para usarse con una mano. De arriba abajo:
 
 1. **Tipo**: Gasto (por defecto), Ingreso o Inversión, con un selector segmentado.
 2. **Categoría**, solo si es un gasto. Por defecto, "Vida diaria" (o la primera de la lista si no existe). La lista y su orden vienen del backend; las filas van de abajo arriba, así que las primeras quedan junto al pulgar. Las categorías sin icono propio usan uno genérico:
-   - En pantallas altas (840 px o más) se ven todas.
-   - En las más bajas se ven 7 y "Más" muestra el resto; al elegir una, la lista se pliega y la elegida sigue a la vista.
+   - Si caben todas sin que la pantalla haga scroll, se ven todas. Se mide (no hay un alto fijo): al cargar, al cambiar el tamaño de la ventana o el número de categorías, al abrir/cerrar Ajustes o el aviso, y al volver a la pantalla. Antes había un umbral fijo de 840 px y en algunos móviles (OnePlus 10 Pro como PWA, tras recargar) las filas empujaban el Concepto bajo la barra.
+   - Si no caben, se ven 7 y "Más" muestra el resto; al elegir una, la lista se pliega y la elegida sigue a la vista.
+   - El alto de la app sale de `window.innerHeight` (variable `--alto-ventana`, fijada en main.ts), no solo de `100dvh`.
 3. **Fecha**: Hoy (por defecto), Ayer u Otra; "Otra" muestra un campo de fecha nativo.
-4. **Concepto**, que es obligatorio.
+4. **Concepto**, opcional. Si se deja vacío se guarda el nombre de la categoría (en Ingreso/Inversión, "Ingreso"/"Inversión"), que es también el placeholder del campo.
 5. **Barra inferior fija**, al alcance del pulgar:
    - **Cantidad** en euros. Acepta coma o punto decimal y se redondea a 2 decimales. Tiene que ser mayor que 0.
    - **Botón "Guardar gasto / ingreso / inversión"**.
@@ -62,6 +63,7 @@ Datos: se pide el año entero; cambiar de mes dentro del año no hace peticiones
 ## Token de acceso
 
 - El botón de ajustes de la cabecera abre "Ajustes", donde se pega y guarda el token.
+- El campo del token está oculto (tipo contraseña); el ojo de la derecha lo muestra u oculta. No se recuerda: al reabrir Ajustes vuelve a estar oculto.
 - Si no hay token guardado, Ajustes se abre automáticamente y no se puede enviar.
 - El token se guarda en el navegador (`localStorage`) y se envía con cada movimiento y al pedir el catálogo.
 

@@ -73,8 +73,12 @@ function irAAjustes() {
 
 <style scoped>
 .marco {
+  /* --alto-ventana es window.innerHeight (lo fija main.ts). No se usa solo 100dvh porque en
+     algunas PWA instaladas en Android, al recargar, dvh no coincide con lo que se ve y sobraba
+     altura (scroll). 100vh/100dvh quedan de reserva si el script no llega a fijarla */
   min-height: 100vh;
   min-height: 100dvh;
+  min-height: var(--alto-ventana, 100dvh);
   display: flex;
   flex-direction: column;
   /* El scroll vertical y el zoom siguen siendo del navegador; el arrastre horizontal llega como gesto */

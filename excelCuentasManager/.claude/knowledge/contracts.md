@@ -19,7 +19,7 @@ Verificado: 2026-12-22 (lado cliente, contra MainForm.vue, useEnvio.ts, config.t
 | `mes` | string | `ENE` `FEB` `MAR` `ABR` `MAY` `JUN` `JUL` `AGO` `SEP` `OCT` `NOV` `DIC` (exactamente así) |
 | `dia` | number | 1–31 |
 | `tipoGasto` | string | Ver tabla siguiente; **texto exacto, con mayúsculas y tildes** |
-| `concepto` | string | Texto libre (se le quitan los espacios de los extremos) |
+| `concepto` | string | Texto libre (se le quitan los espacios de los extremos). Nunca vacío: si el usuario no escribe nada, el nombre visible de la categoría (`print`) o "Ingreso"/"Inversión" |
 | `cantidad` | number | > 0, con hasta 2 decimales, separador `.` |
 
 ### Valores de `tipoGasto`

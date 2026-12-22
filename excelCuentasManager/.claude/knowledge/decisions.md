@@ -28,7 +28,7 @@ Registro breve de decisiones tomadas y su motivo, para no volver a debatirlas. L
 - **Motivo**: era fácil pulsar guardar sin querer, y la app no puede borrar lo ya enviado. Si los botones coincidieran, un doble toque confirmaría solo.
 
 ## 2026-12-18 · Controles principales abajo, al alcance del pulgar
-- **Decisión**: cantidad y guardar van en una barra inferior fija; categorías, fecha y concepto, encima, en ese orden; tipo y ajustes, arriba, porque casi todo son gastos y apenas se cambian. Las categorías crecen para aprovechar el hueco y, en pantallas altas, se ven las 14; sus filas van de abajo arriba, con las más usadas junto al pulgar. Los botones y campos principales miden al menos 44 px de alto. El aviso de resultado flota arriba.
+- **Decisión**: cantidad y guardar van en una barra inferior fija; categorías, fecha y concepto, encima, en ese orden; tipo y ajustes, arriba, porque casi todo son gastos y apenas se cambian. Las categorías crecen para aprovechar el hueco y se ven todas si caben sin scroll (se mide; antes era un umbral fijo de 840 px que falló en un OnePlus 10 Pro); sus filas van de abajo arriba, con las más usadas junto al pulgar. Los botones y campos principales miden al menos 44 px de alto. El aviso de resultado flota arriba.
 - **Motivo**: la app se usa en el móvil con una mano, y la cantidad quedaba demasiado alta.
 - **Sustituye** a "cantidad grande arriba" del rediseño del 2026-12-17.
 

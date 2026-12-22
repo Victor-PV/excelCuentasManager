@@ -62,6 +62,14 @@ const tipoGasto = computed(() => {
 })
 
 const tipoLabel = computed(() => tipos.find(t => t.id === tipo.value)!.label)
+
+// Concepto que se guarda si se deja vacío: el nombre de la categoría (o "Ingreso"/"Inversión").
+// Se enseña como placeholder del campo para que se vea antes de enviar
+const conceptoPorDefecto = computed(() =>
+  tipo.value === 'gasto'
+    ? categorias.value.find(c => c.value === categoria.value)?.label ?? categoria.value
+    : tipoLabel.value
+)
 const textoBoton = computed(() => {
   if (loading.value) return 'Enviando…'
   return 'Guardar ' + tipos.find(t => t.id === tipo.value)!.label.toLowerCase()
@@ -118,7 +126,7 @@ function handleSubmit() {
     mes: MESES[fecha.getMonth()],
     dia: fecha.getDate(),
     tipoGasto: tipoGasto.value,
-    concepto: concepto.value.trim(),
+    concepto: concepto.value.trim() || conceptoPorDefecto.value,
     cantidad
   }
 
@@ -142,12 +150,19 @@ function handleSubmit() {
         <!-- Orden pensado para el pulgar: lo menos usado arriba, lo principal en la barra inferior -->
         <SelectorTipo v-model="tipo" />
 
-        <RejillaCategorias v-if="tipo === 'gasto'" v-model="categoria" v-model:verTodas="verTodas" :categorias="categorias" />
+        <RejillaCategorias
+          v-if="tipo === 'gasto'"
+          v-model="categoria"
+          v-model:verTodas="verTodas"
+          :categorias="categorias"
+          :bloques-encima="Number(showAjustes) + Number(!!avisoCatalogo)"
+        />
 
         <SelectorFecha v-model:modo="modoFecha" v-model:fecha="fechaOtra" :abajo="tipo !== 'gasto'" />
 
         <label for="concepto" class="section-label">Concepto</label>
-        <input id="concepto" v-model="concepto" type="text" class="text-input" required placeholder="Café con leche" />
+        <!-- Sin "required": vacío se guarda con el nombre de la categoría (el placeholder) -->
+        <input id="concepto" v-model="concepto" type="text" class="text-input" :placeholder="conceptoPorDefecto" />
 
         <BarraCantidad v-model="cantidadTexto" :texto-boton="textoBoton" />
       </fieldset>

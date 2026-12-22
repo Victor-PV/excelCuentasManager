@@ -1,14 +1,17 @@
 <script setup lang="ts">
-// Rejilla de categorías de gasto, con el botón "Más" en pantallas bajas.
+// Rejilla de categorías de gasto. Si todas caben sin scroll se ven todas; si no, las principales
+// y el botón "Más".
 // MainForm guarda la categoría elegida y si la lista está desplegada, porque este componente
 // desaparece al elegir Ingreso o Inversión y no debe olvidarlas.
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import AppIcon from '../AppIcon.vue'
 import type { CategoriaVista } from '../../formulario'
 
 const props = defineProps<{
   /** Categorías en el orden del catálogo (las primeras son las más usadas). */
   categorias: CategoriaVista[]
+  /** Cuántos bloques opcionales hay encima (ajustes, aviso): al cambiar, se vuelve a medir si caben. */
+  bloquesEncima: number
 }>()
 const categoria = defineModel<string>({ required: true }) // v-model: "value" elegido
 const verTodas = defineModel<boolean>('verTodas', { required: true }) // v-model:verTodas: lista desplegada
@@ -16,14 +19,46 @@ const verTodas = defineModel<boolean>('verTodas', { required: true }) // v-model
 const NUM_PRINCIPALES = 7 // las que se ven plegadas; con "Más" hacen 8 huecos (2 filas)
 const COLUMNAS = 4
 
-// En pantallas altas caben todas las categorías y no hace falta el botón "Más"
-const consultaAlta = window.matchMedia('(min-height: 840px)')
-const pantallaAlta = ref(consultaAlta.matches)
-const actualizarAlta = () => { pantallaAlta.value = consultaAlta.matches }
-onMounted(() => consultaAlta.addEventListener('change', actualizarAlta))
-onUnmounted(() => consultaAlta.removeEventListener('change', actualizarAlta))
+// ---- ¿Caben todas sin hacer scroll? ----
+// Se mide en vez de usar un alto de pantalla fijo: el espacio real depende del móvil, del tamaño de
+// letra del sistema y de lo que haya encima (ajustes, avisos). Con un umbral fijo (840 px) había
+// móviles en los que las filas crecían y empujaban el campo Concepto por debajo de la barra.
+// Si no caben, se pliega a las principales más el botón "Más".
+const caben = ref(true)
+const raiz = ref<HTMLElement | null>(null)
 
-const listaCompleta = computed(() => verTodas.value || pantallaAlta.value)
+async function comprobarSiCaben() {
+  caben.value = true // se prueba con todas...
+  await nextTick() // ...ya pintadas (antes de que se vean: no hay parpadeo)
+  const app = raiz.value?.closest<HTMLElement>('.app')
+  const nav = document.querySelector<HTMLElement>('.nav')
+  // Con la pantalla Nuevo oculta no se puede medir: se vuelve a comprobar al mostrarla
+  if (!app || !nav || app.offsetParent === null) return
+  // La pantalla ocupa el alto de la ventana menos la barra inferior; si el contenido la supera, hay scroll
+  caben.value = app.offsetHeight <= window.innerHeight - nav.offsetHeight + 1
+}
+
+// Se vuelve a medir al cambiar el tamaño de la ventana, el número de categorías o los bloques de
+// encima, y cada vez que la pantalla pasa de oculta a visible (el ancho pasa de 0 a algo).
+// No se vigila el alto de la pantalla: cambia al plegar o desplegar y se entraría en un bucle.
+let anchoPrevio = 0
+const observador = new ResizeObserver(([entrada]) => {
+  const ancho = entrada?.contentRect.width ?? 0
+  if (anchoPrevio === 0 && ancho > 0) comprobarSiCaben()
+  anchoPrevio = ancho
+})
+onMounted(() => {
+  window.addEventListener('resize', comprobarSiCaben)
+  if (raiz.value) observador.observe(raiz.value)
+  comprobarSiCaben()
+})
+onUnmounted(() => {
+  window.removeEventListener('resize', comprobarSiCaben)
+  observador.disconnect()
+})
+watch(() => [props.categorias.length, props.bloquesEncima], comprobarSiCaben)
+
+const listaCompleta = computed(() => verTodas.value || caben.value)
 const filasCategorias = computed(() => Math.ceil((listaCompleta.value ? props.categorias.length : NUM_PRINCIPALES + 1) / COLUMNAS))
 
 // Plegada, la lista muestra las principales; si la elegida es otra, ocupa el último hueco
@@ -52,7 +87,7 @@ function elegirCategoria(value: string) {
 </script>
 
 <template>
-  <div class="categorias" :style="{ '--filas': filasCategorias }">
+  <div ref="raiz" class="categorias" :style="{ '--filas': filasCategorias }">
     <div class="section-label">Categoría</div>
     <div class="grid">
       <button
