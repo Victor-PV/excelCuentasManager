@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Línea bajo las tarjetas con el balance del mes y el % de ahorro. Solo informa: no se toca.
 import { computed } from 'vue'
-import { euros } from '../../registros'
+import { euros } from '../../formato'
 
 const props = defineProps<{
   /** Ingresos − gastos − inversión del mes. */

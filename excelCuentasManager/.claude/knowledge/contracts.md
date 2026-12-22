@@ -77,7 +77,9 @@ JSON. Hay dos formas:
 | `cantidad`, `concepto` | `ok` | Los mismos valores enviados. Se muestran en la tarjeta. Si falta alguno (o `tipoGasto`), se muestra lo enviado |
 | `error` | `!ok` | `"Token incorrecto, introduce el correcto"` o `"Error guardando el registro."` (no se encontró el bloque o no hubo hueco en 1000 filas). Se muestra en la tarjeta de error, bajo "No se ha podido guardar" |
 
-**Excepción** (hoja no encontrada o cualquier error de JavaScript, p. ej. pestaña del año inexistente): `{ status: 'error', messsage: "Error: ..." }`, con `messsage` escrito con tres `s` y **sin `ok` ni `error`**. El cliente lo trata como fallo pero muestra el texto `undefined`.
+**Excepción** (hoja no encontrada o cualquier error de JavaScript, p. ej. pestaña del año inexistente): `{ status: 'error', messsage: "Error: ..." }`, con `messsage` escrito con tres `s` y **sin `ok` ni `error`**. El cliente lo trata como fallo y, desde el 2026-12-22, muestra ese texto sin el "Error: " inicial (`motivoDeError` en [useEnvio.ts](../../src/composables/useEnvio.ts), que acepta `error`, `messsage` o `message`). Antes mostraba `undefined`. Corregir la errata en el script no rompería nada.
+
+Errores del lado del cliente (no vienen del script): si la petición no llega, "No hay conexión o el servidor no responde"; si la respuesta no es JSON, "Respuesta no válida del servidor".
 
 ## Lectura (`doGet`)
 

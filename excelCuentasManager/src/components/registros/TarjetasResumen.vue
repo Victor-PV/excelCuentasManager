@@ -2,7 +2,7 @@
 // Las tres tarjetas del mes (Gastos, Ingresos, Invertido), con su comparación con el mes
 // anterior. Al tocar una se filtra la lista.
 import type { Comparacion } from '../../calculos'
-import { euros } from '../../registros'
+import { euros } from '../../formato'
 
 defineProps<{
   /** Una por tarjeta; "filtro" es el valor que se emite al tocarla. */

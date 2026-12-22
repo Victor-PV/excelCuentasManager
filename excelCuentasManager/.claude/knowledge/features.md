@@ -36,7 +36,9 @@ Al pulsar guardar se abre una ventana de **confirmación** con la cantidad, el c
 Tras confirmar:
 - Aparece arriba una tarjeta flotante que no bloquea el formulario y se puede cerrar con la X:
   - **Éxito** (verde): cantidad en grande, concepto, categoría y fecha elegida para el movimiento (p. ej. "18 dic 2026"). Se cierra sola a los 6 s.
-  - **Error** (rojo, mismo diseño): "No se ha podido guardar", el motivo y los datos que se intentaron guardar. Se queda hasta cerrarla o volver a enviar.
+  - **Error** (rojo, mismo diseño): "No se ha podido guardar", el motivo y los datos que se intentaron guardar. Se queda hasta cerrarla o volver a enviar. El motivo es siempre legible: el que da el script, "No hay conexión o el servidor no responde", "Respuesta no válida del servidor" o "El servidor no ha dicho por qué" (nunca "undefined").
+
+Los importes se ven siempre con punto de miles y dos decimales ("1.450,00 €"), en Nuevo y en Registros.
 - Si todo fue bien, se vacían la cantidad y el concepto; el tipo, la fecha y la categoría se mantienen para apuntar varios seguidos.
 - Mientras se envía, el formulario queda deshabilitado.
 

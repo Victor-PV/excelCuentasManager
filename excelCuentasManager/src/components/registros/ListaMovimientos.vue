@@ -3,7 +3,8 @@
 // de cada día. Recibe los movimientos ya filtrados.
 import { computed } from 'vue'
 import AppIcon from '../AppIcon.vue'
-import { euros, sumar, type MovimientoVista } from '../../registros'
+import { euros } from '../../formato'
+import { sumar, type MovimientoVista } from '../../registros'
 
 const props = defineProps<{
   /** Movimientos a mostrar, todos del mismo mes. */

@@ -1,6 +1,7 @@
 // Datos de la tarjeta de resultado (éxito o error) de un envío. El diálogo de confirmación
 // muestra los mismos datos, así que también salen de aquí.
 import { computed, ref } from 'vue'
+import { importe } from '../formato'
 
 /**
  * Estado de la tarjeta de resultado.
@@ -19,12 +20,10 @@ export function useResultado() {
   const resultConcepto = ref('')
   let resultTimer: ReturnType<typeof setTimeout> | null = null
 
-  // "12.5" → "12,50"; si el servidor devuelve otra cosa, se muestra tal cual
+  // "1450.5" → "1.450,50"; si el servidor devuelve otra cosa, se muestra tal cual
   const cantidadGuardada = computed(() => {
     const n = Number(resultCantidad.value)
-    return Number.isFinite(n)
-      ? n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-      : resultCantidad.value
+    return Number.isFinite(n) ? importe(n) : resultCantidad.value
   })
 
   function cerrarResultado() {

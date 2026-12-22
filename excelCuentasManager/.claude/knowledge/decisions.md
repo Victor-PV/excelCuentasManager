@@ -2,6 +2,15 @@
 
 Registro breve de decisiones tomadas y su motivo, para no volver a debatirlas. La más reciente va arriba. Formato: fecha · decisión · motivo · alternativas descartadas.
 
+## 2026-12-22 · Importes con punto de miles siempre, con formato propio
+- **Decisión**: los importes se formatean en [formato.ts](../../src/formato.ts) ("1.450,00 €"), no con `Intl.NumberFormat('es-ES')`.
+- **Motivo**: en español, `Intl` solo separa los miles a partir de 5 cifras ("1450,00 €"), y en una lista de importes se lee peor. `useGrouping: 'always'` lo arreglaría, pero no está en los tipos ES2020 del proyecto ni en navegadores algo antiguos.
+- **Descartado**: forzar los tipos con un cast; usar el locale `de-DE` (mismo aspecto, pero confuso de leer en el código).
+
+## 2026-12-22 · Errores del envío siempre legibles
+- **Decisión**: la tarjeta de error lee el motivo de `error`, `messsage` (errata del script) o `message`, le quita el "Error: " inicial y, si no hay ninguno, dice "El servidor no ha dicho por qué". Los fallos de red y de JSON tienen su propio texto en español.
+- **Motivo**: con el error interno del script se mostraba "undefined", y con un fallo de red, el texto del navegador en inglés ("Failed to fetch").
+
 ## 2026-12-22 · Balance, % de ahorro y comparación con el mes anterior
 - **Decisión**: una línea de texto bajo las tarjetas con el balance y el % de ahorro, contando la inversión como ahorro. Comparación en tarjetas y desglose; el mes en curso se compara hasta el mismo día, los cerrados enteros y los futuros no se comparan. Los movimientos sin día cuentan siempre. Enero pide el año anterior entero si hace falta.
 - **Motivo**: comparar un mes a medias con uno entero daría bajadas sin sentido; los movimientos sin día ya forman parte del total del mes; pedir el año entero deja su copia completa.

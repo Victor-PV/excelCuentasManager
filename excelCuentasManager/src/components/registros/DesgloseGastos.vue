@@ -3,7 +3,8 @@
 // con la variación frente al mes anterior.
 import { computed } from 'vue'
 import AppIcon from '../AppIcon.vue'
-import { euros, type ResumenCategoria } from '../../registros'
+import { euros } from '../../formato'
+import type { ResumenCategoria } from '../../registros'
 
 const props = defineProps<{
   /** Categorías de gasto con movimientos en el mes. */

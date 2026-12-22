@@ -70,7 +70,8 @@ Cada archivo empieza con un comentario que explica para qué sirve.
 |---|---|
 | [src/config.ts](../../src/config.ts) | `ENDPOINT`, clave del token y abreviaturas de mes |
 | [src/catalogo.ts](../../src/catalogo.ts) | Catálogo: `GET first_load`, validación, copia, reserva y catálogo en uso (`catalogoActual`) |
-| [src/registros.ts](../../src/registros.ts) | Movimientos: `GET records`, validación, copia por año y formato de importes |
+| [src/registros.ts](../../src/registros.ts) | Movimientos: `GET records`, validación, copia por año y suma de importes |
+| [src/formato.ts](../../src/formato.ts) | Formato de importes de toda la app: `importe()` ("1.450,00") y `euros()` ("1.450,00 €"). Propio y no `Intl` porque en español `Intl` no separa los miles con 4 cifras |
 | [src/calculos.ts](../../src/calculos.ts) | Funciones puras: balance, % de ahorro, variación y recorte hasta el mismo día |
 | [src/estilos/tonos.css](../../src/estilos/tonos.css) | Verde, rojo y gris de las cifras de Registros |
 | [src/categorias.ts](../../src/categorias.ts) | Nombre, icono y clase de cada `tipoGasto` |
@@ -112,6 +113,9 @@ Hoy todo está pensado para dos. Hay que tocar:
 
 ### Cambiar colores
 Variables `--brand`, `--ink`… en `:root` de [style.css](../../src/style.css). Hay tonos escritos a mano (grises `#f0f2f5` y `#e3e6eb`, verde y rojo de la tarjeta de resultado, ámbar de [AvisoFallo.vue](../../src/components/AvisoFallo.vue)): buscarlos en `src/`.
+
+### Cambiar el formato de los importes
+Todo pasa por [formato.ts](../../src/formato.ts): `euros()` en Registros y `importe()` en la confirmación y la tarjeta de resultado. No formatear importes con `toLocaleString`/`Intl` en otros sitios, o volverán a salir sin punto de miles con 4 cifras.
 
 ### Tocar el gesto de deslizar
 Los umbrales son las constantes de [useDeslizar.ts](../../src/composables/useDeslizar.ts). Para que no empiece sobre un elemento, ponerle el atributo `data-no-deslizar`. Probar con dedo y con ratón.
