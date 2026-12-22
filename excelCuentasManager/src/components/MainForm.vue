@@ -1,14 +1,11 @@
 <script setup lang="ts">
-import { ref, shallowRef, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import AppIcon from './AppIcon.vue'
 import type { IconName } from '../icons'
-import { CATALOGO_RESERVA, descargarCatalogo, leerCatalogoGuardado, type Catalogo, type FalloCatalogo } from '../catalogo'
-
-const ENDPOINT = 'https://script.google.com/macros/s/AKfycbz1CX7gEDsORaHnbESVNJ4RtavX1T_WepWClnWsTdtnTUGwrjyha9hArFjej0eczH2H/exec'
-const API_KEY_TITLE = 'api-cuentas-token'
-
-// Abreviaturas de mes que espera el Apps Script (no cambiar)
-const meses = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC']
+import AvisoFallo from './AvisoFallo.vue'
+import { catalogoActual, descargarCatalogo, type Catalogo, type FalloCatalogo } from '../catalogo'
+import { iconoGasto } from '../categorias'
+import { CLAVE_TOKEN as API_KEY_TITLE, ENDPOINT, MESES as meses } from '../config'
 
 // ---- Token / ajustes ----
 const token = ref(localStorage.getItem(API_KEY_TITLE) ?? '')
@@ -27,6 +24,13 @@ function toggleAjustes() {
   showAjustes.value = !showAjustes.value
 }
 
+// La usa la pantalla Registros cuando falta el token
+function abrirAjustes() {
+  tokenInput.value = token.value
+  showAjustes.value = true
+}
+defineExpose({ abrirAjustes })
+
 // ---- Tipo de movimiento ----
 type Tipo = 'gasto' | 'ingreso' | 'inversion'
 const tipos: { id: Tipo; label: string }[] = [
@@ -37,27 +41,9 @@ const tipos: { id: Tipo; label: string }[] = [
 const tipo = ref<Tipo>('gasto')
 
 // Los "value" son los textos que el Apps Script busca en la hoja: vienen del backend (ver catalogo.ts)
-const catalogo = shallowRef<Catalogo>(leerCatalogoGuardado() ?? CATALOGO_RESERVA)
-
-// Icono según el "value"; los que no estén aquí usan el genérico
-const ICONOS = new Map<string, IconName>([
-  ['COMIDA', 'cart'],
-  ['VIDA DIARIA', 'sun'],
-  ['COMIDAS FUERA', 'cutlery'],
-  ['TRANSPORTE', 'bus'],
-  ['HOGAR', 'home'],
-  ['MENSUALIDADES', 'repeat'],
-  ['OCIO', 'gamepad'],
-  ['CAPRICHOS', 'star'],
-  ['CACHARROS', 'plug'],
-  ['SANIDAD', 'health'],
-  ['ROPA', 'shirt'],
-  ['VIAJES', 'suitcase'],
-  ['REGALOS', 'gift'],
-  ['OTROS', 'box']
-])
+const catalogo = catalogoActual
 const categorias = computed<{ value: string; label: string; icon: IconName }[]>(() =>
-  catalogo.value.gastos.map(g => ({ value: g.value, label: g.print, icon: ICONOS.get(g.value) ?? 'tag' }))
+  catalogo.value.gastos.map(g => ({ value: g.value, label: g.print, icon: iconoGasto(g.value) }))
 )
 const NUM_PRINCIPALES = 7
 const categoria = ref<string>(
@@ -311,12 +297,7 @@ async function confirmarEnvio() {
       <p v-if="!token" class="hint">Necesitas un token para poder guardar movimientos.</p>
     </section>
 
-    <div v-if="avisoCatalogo" class="aviso-catalogo" role="status">
-      <span>{{ avisoCatalogo }}</span>
-      <button type="button" :disabled="cargandoCatalogo" @click="cargarCatalogo">
-        {{ cargandoCatalogo ? 'Reintentando…' : 'Reintentar' }}
-      </button>
-    </div>
+    <AvisoFallo v-if="avisoCatalogo" :mensaje="avisoCatalogo" :cargando="cargandoCatalogo" @reintentar="cargarCatalogo" />
 
     <form :class="{ enviando: loading }" @submit.prevent="handleSubmit">
       <fieldset :disabled="loading">
@@ -520,31 +501,6 @@ form.enviando {
   margin: 0;
   color: var(--muted);
   font-size: 0.8rem;
-}
-
-/* Aviso: no se ha podido actualizar el catálogo */
-.aviso-catalogo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: #fff6e5;
-  color: #7a4b00;
-  font-size: 0.8rem;
-}
-
-.aviso-catalogo button {
-  flex-shrink: 0;
-  border: none;
-  background: none;
-  padding: 2px 0;
-  color: inherit;
-  font: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  cursor: pointer;
 }
 
 /* Barra inferior: cantidad y guardar, siempre al alcance del pulgar */

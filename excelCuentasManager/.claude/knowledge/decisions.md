@@ -2,6 +2,12 @@
 
 Registro breve de decisiones tomadas y su motivo, para no volver a debatirlas. La más reciente va arriba. Formato: fecha · decisión · motivo · alternativas descartadas.
 
+## 2026-12-22 · Pantalla de Registros: año entero en el cliente
+- **Decisión**: resumen del mes en tres tarjetas, selector Movimientos / Desglose y filtro de selección múltiple en un desplegable, con diseño aprobado por el usuario sobre maquetas. Se pide el año entero con `records` y el mes se filtra en el cliente, con una copia por año. Se vuelve a pedir en cada entrada a la pantalla. La suma junto al filtro solo se muestra si es de un único tipo.
+- **Motivo**: consultar desde el móvil sin abrir la hoja, sin una petición por cada cambio de mes y viendo lo editado a mano en la hoja sin pulsar nada. Sumar gastos, ingresos e inversiones daría una cifra sin sentido.
+- **Descartado**: pedir cada mes por separado; pedir solo la primera vez y marcar la copia como vieja al guardar (no refleja los cambios hechos en la hoja).
+- **Sustituye** al "se deja vacía" del 2026-12-19. El boceto descartado entonces no se ha retomado sin preguntar: este diseño lo aprobó el usuario.
+
 ## 2026-12-22 · Catálogo desde el backend, con copia y reserva
 - **Decisión**: las categorías y los `value` de ingreso e inversión se leen con `GET first_load`. Se guarda la última respuesta válida en `localStorage` y el código conserva una lista de reserva. El selector Gasto/Ingreso/Inversión y los iconos siguen siendo del cliente.
 - **Motivo**: un único catálogo, el del script, sin perder el uso del formulario sin cobertura.

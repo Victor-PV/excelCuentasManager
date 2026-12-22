@@ -1,10 +1,10 @@
 # Visión general
 
-Verificado: 2026-12-17
+Verificado: 2026-12-22
 
 ## Qué es
 
-Una PWA personal ("Gastos") para apuntar **gastos, ingresos e inversiones** en una hoja de Google Sheets desde el móvil. La app solo tiene el formulario de alta. La hoja de cálculo es la que guarda y resume los datos, a través de un Google Apps Script.
+Una PWA personal ("Gastos") para apuntar **gastos, ingresos e inversiones** en una hoja de Google Sheets desde el móvil. La app tiene el formulario de alta y una pantalla de consulta de movimientos. La hoja de cálculo es la que guarda y resume los datos, a través de un Google Apps Script.
 
 ## Stack
 

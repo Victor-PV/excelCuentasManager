@@ -1,13 +1,15 @@
 # Funcionalidades actuales
 
-Verificado: 2026-12-22 · Código: [src/components/MainForm.vue](../../src/components/MainForm.vue)
+Verificado: 2026-12-22 · Código: [src/components/MainForm.vue](../../src/components/MainForm.vue), [src/components/RegistrosView.vue](../../src/components/RegistrosView.vue)
 
 ## Pantallas
 
 Un selector fijo en la parte inferior cambia entre las dos pantallas. Lo escrito en el formulario se conserva al cambiar.
 
+También se cambia deslizando en horizontal (dedo o arrastre con el ratón, en [App.vue](../../src/App.vue)): hacia la izquierda va a Registros y hacia la derecha a Nuevo. Cuenta como gesto si recorre al menos 60 px, en menos de 0,8 s y claramente más en horizontal que en vertical. No empieza en campos de texto, en el diálogo de confirmar, en el desplegable del filtro (marcados con `data-no-deslizar`) ni, con el dedo, a menos de 24 px del borde (ahí manda el gesto "atrás" del sistema). No hay animación de arrastre: la pantalla cambia al soltar.
+
 - **Nuevo** (por defecto): el formulario para registrar un movimiento.
-- **Registros**: vacía por ahora. Mostrará los movimientos guardados cuando se decidan su diseño y el endpoint de lectura.
+- **Registros**: consulta de los movimientos guardados (ver "Consultar movimientos").
 
 ## Registrar un movimiento (Nuevo)
 
@@ -32,6 +34,20 @@ Tras confirmar:
 - Si todo fue bien, se vacían la cantidad y el concepto; el tipo, la fecha y la categoría se mantienen para apuntar varios seguidos.
 - Mientras se envía, el formulario queda deshabilitado.
 
+## Consultar movimientos (Registros)
+
+Solo lectura. De arriba abajo:
+
+1. **Título** con botón de actualizar. El **selector de mes** (‹ Mes Año ›) va abajo, fijo justo encima de la barra Nuevo/Registros, para usarlo con el pulgar. Al entrar se sitúa en el mes actual; las flechas cambian de año sin límite. Si se está en otro mes, aparece un botón flotante "Mes actual" abajo a la derecha, sobre el selector, que vuelve al mes de hoy (y pide ese año si había cambiado).
+2. **Tres tarjetas** del mes: Gastos, Ingresos e Invertido. Al tocar una, se ve su lista filtrada.
+3. **Selector** Movimientos / Desglose.
+4. **Movimientos**: lista por días, lo más reciente arriba, con el total de gastos de cada día y un grupo "Sin día" al final. Encima, un filtro de selección múltiple (Todos, Ingresos, Inversión y categorías de gasto del mes) con el número de movimientos y, solo si el filtro es de un único tipo, su suma. El filtro se mantiene al cambiar de mes y no se recuerda al reabrir la app.
+5. **Desglose**: gastos por categoría, de mayor a menor, con importe, porcentaje y barra. Tocar una categoría la deja como único filtro en Movimientos.
+
+Un `tipoGasto` que no esté en el catálogo se muestra tal cual, con icono genérico, y cuenta como gasto.
+
+Datos: se pide el año entero; cambiar de mes dentro del año no hace peticiones. Se vuelve a pedir en cada entrada a la pantalla, al cambiar de año y al pulsar actualizar. Hay una copia por año en el navegador que se ve al momento y sin conexión; si la descarga falla aparece la franja ámbar con "Reintentar". Sin token no se pide nada y se ofrece ir a Ajustes.
+
 ## Catálogo de tipos y categorías
 
 - Al abrir la app (si hay token) y al guardar el token, se pide el catálogo al Apps Script.
@@ -46,6 +62,6 @@ Tras confirmar:
 
 ## Lo que la app NO hace (hoy)
 
-- No lista, edita ni borra movimientos: eso se hace en la hoja de cálculo.
-- No funciona del todo sin conexión: el catálogo se ve gracias a la copia guardada, pero el envío necesita red y no hay cola offline.
+- No edita ni borra movimientos: eso se hace en la hoja de cálculo.
+- No funciona del todo sin conexión: el catálogo y los movimientos ya consultados se ven gracias a las copias guardadas, pero el envío necesita red y no hay cola offline.
 - No tiene modo oscuro: siempre usa el tema claro, por decisión de diseño (ver [decisions.md](decisions.md)).

@@ -22,7 +22,14 @@ export const icons = {
   alert: 'M12 6v7.5M12 17.5h.01',
   close: 'M7 7l10 10M17 7L7 17',
   calendar:'M4 6h16v14H4zM4 10h16M8 3.5V7M16 3.5V7',
-  settings: 'M4 7h8M16 7h4M4 17h4M12 17h8M14 5a2 2 0 1 0 0 4a2 2 0 1 0 0-4M10 15a2 2 0 1 0 0 4a2 2 0 1 0 0-4'
+  settings: 'M4 7h8M16 7h4M4 17h4M12 17h8M14 5a2 2 0 1 0 0 4a2 2 0 1 0 0-4M10 15a2 2 0 1 0 0 4a2 2 0 1 0 0-4',
+  filter: 'M4 5h16l-6 7.5V19l-4-2v-4.5z',
+  chevronLeft: 'M15 6l-6 6 6 6',
+  chevronRight: 'M9 6l6 6-6 6',
+  chevronDown: 'M6 9l6 6 6-6',
+  ingreso: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14',
+  inversion: 'M3.5 17l5.5-5.5 4 4 7.5-7.5M15 8h5.5v5.5',
+  refresh: 'M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 3.5v4h-4'
 } as const
 
 export type IconName = keyof typeof icons

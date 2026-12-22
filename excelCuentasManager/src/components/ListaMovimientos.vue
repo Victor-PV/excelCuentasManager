@@ -1,0 +1,139 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import AppIcon from './AppIcon.vue'
+import { euros, sumar, type MovimientoVista } from '../registros'
+
+const props = defineProps<{
+  movimientos: MovimientoVista[]
+  anio: number
+  mes: number // 0-11
+}>()
+
+// "Jueves 18"; si el día no existe en el mes, solo el número
+function tituloDia(dia: number | null): string {
+  if (dia === null) return 'Sin día'
+  const fecha = new Date(props.anio, props.mes, dia)
+  if (fecha.getMonth() !== props.mes || fecha.getDate() !== dia) return String(dia)
+  const nombre = fecha.toLocaleDateString('es-ES', { weekday: 'long' })
+  return `${nombre.charAt(0).toUpperCase()}${nombre.slice(1)} ${dia}`
+}
+
+// Lo más reciente arriba y "Sin día" al final
+const grupos = computed(() => {
+  const porDia = new Map<number | null, MovimientoVista[]>()
+  for (const m of props.movimientos) {
+    const grupo = porDia.get(m.dia)
+    if (grupo) grupo.push(m)
+    else porDia.set(m.dia, [m])
+  }
+  return [...porDia]
+    .sort(([a], [b]) => (a === null ? 1 : b === null ? -1 : b - a))
+    .map(([dia, lista]) => {
+      const gastos = lista.filter(m => m.clase === 'gasto')
+      return {
+        dia,
+        titulo: tituloDia(dia),
+        filas: [...lista].reverse(),
+        gastos: gastos.length ? sumar(gastos) : null
+      }
+    })
+})
+
+function importe(m: MovimientoVista): string {
+  return m.clase === 'ingreso' && m.cantidad >= 0 ? `+${euros(m.cantidad)}` : euros(m.cantidad)
+}
+</script>
+
+<template>
+  <div>
+    <p v-if="!grupos.length" class="vacio">No hay movimientos</p>
+    <section v-for="g in grupos" :key="g.dia ?? 'sin-dia'">
+      <h3>
+        <span>{{ g.titulo }}</span>
+        <span v-if="g.gastos !== null">{{ euros(g.gastos) }}</span>
+      </h3>
+      <ul>
+        <li v-for="m in g.filas" :key="m.clave">
+          <span class="icono"><AppIcon :name="m.icon" /></span>
+          <span class="textos">
+            <span class="concepto">{{ m.concepto }}</span>
+            <span class="categoria">{{ m.label }}</span>
+          </span>
+          <span class="importe" :class="{ ingreso: m.clase === 'ingreso' }">{{ importe(m) }}</span>
+        </li>
+      </ul>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.vacio {
+  margin: 32px 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 14px 0 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #e3e6eb;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 4px 0;
+}
+
+.icono {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 1.25rem;
+}
+
+.textos {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.concepto {
+  overflow-wrap: anywhere;
+}
+
+.categoria {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.importe {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.importe.ingreso {
+  color: #2e7d32;
+}
+</style>

@@ -1,5 +1,7 @@
 # Base de conocimiento del proyecto
 
+Verificado: 2026-12-22
+
 Lo que hay que saber de **excelCuentasManager** sin tener que redescubrirlo leyendo el código. La usan las personas y los agentes (`requirements`, `analyst`, `worker`).
 
 ## Índice

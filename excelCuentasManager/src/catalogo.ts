@@ -1,5 +1,6 @@
 // Catálogo de tipos y categorías: lo sirve el Apps Script (GET first_load),
 // se guarda la última respuesta buena y hay una reserva si no hay ninguna.
+import { shallowRef } from 'vue'
 
 export interface Opcion {
   value: string // texto exacto que se envía como "tipoGasto"
@@ -36,7 +37,7 @@ export const CATALOGO_RESERVA: Catalogo = {
   ]
 }
 
-function esObjeto(x: unknown): x is Record<string, unknown> {
+export function esObjeto(x: unknown): x is Record<string, unknown> {
   return typeof x === 'object' && x !== null
 }
 
@@ -74,6 +75,9 @@ export function leerCatalogoGuardado(): Catalogo | null {
     return null
   }
 }
+
+// Catálogo en uso, compartido por las pantallas. Lo actualiza MainForm
+export const catalogoActual = shallowRef<Catalogo>(leerCatalogoGuardado() ?? CATALOGO_RESERVA)
 
 // Por qué no se ha podido actualizar el catálogo
 // - red: la petición no llegó (sin conexión, CORS…)

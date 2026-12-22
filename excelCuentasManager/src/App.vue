@@ -11,18 +11,62 @@ const pantallas: { id: Pantalla; label: string; icon: IconName }[] = [
   { id: 'registros', label: 'Registros', icon: 'list' }
 ]
 const pantalla = ref<Pantalla>('nuevo')
+const formulario = ref<InstanceType<typeof MainForm> | null>(null)
 
 function cambiarPantalla(id: Pantalla) {
   pantalla.value = id
   window.scrollTo(0, 0)
 }
+
+function irAAjustes() {
+  cambiarPantalla('nuevo')
+  formulario.value?.abrirAjustes()
+}
+
+// ---- Cambiar de pantalla deslizando (dedo o ratón) ----
+// Hacia la izquierda va a Registros y hacia la derecha a Nuevo, como si estuvieran una al lado de la otra.
+const DISTANCIA_MIN = 60 // px en horizontal
+const DURACION_MAX = 800 // ms: un arrastre más lento no cuenta como gesto
+const MARGEN_BORDE = 24 // px: junto a los bordes manda el gesto "atrás" del sistema
+
+let inicio: { id: number; x: number; y: number; t: number } | null = null
+
+// Donde no debe empezar un gesto: campos de texto (seleccionar texto), diálogos y el desplegable del filtro
+const ZONAS_EXCLUIDAS = 'input, textarea, select, [contenteditable], dialog, [data-no-deslizar]'
+
+function alPulsar(e: PointerEvent) {
+  inicio = null
+  if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return
+  if (e.target instanceof Element && e.target.closest(ZONAS_EXCLUIDAS)) return
+  if (e.pointerType !== 'mouse' && (e.clientX < MARGEN_BORDE || e.clientX > window.innerWidth - MARGEN_BORDE)) return
+  inicio = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }
+}
+
+function alSoltar(e: PointerEvent) {
+  const i = inicio
+  inicio = null
+  if (!i || e.pointerId !== i.id || e.timeStamp - i.t > DURACION_MAX) return
+  const dx = e.clientX - i.x
+  const dy = e.clientY - i.y
+  // Tiene que ser claramente horizontal, para no confundirlo con hacer scroll
+  if (Math.abs(dx) < DISTANCIA_MIN || Math.abs(dx) < 2 * Math.abs(dy)) return
+
+  const destino: Pantalla = dx < 0 ? 'registros' : 'nuevo'
+  if (destino === pantalla.value) return
+  window.getSelection()?.removeAllRanges() // con ratón, el arrastre puede haber seleccionado texto
+  cambiarPantalla(destino)
+}
+
+function alCancelar() {
+  inicio = null
+}
 </script>
 
 <template>
-  <div class="marco">
+  <div class="marco" @pointerdown="alPulsar" @pointerup="alSoltar" @pointercancel="alCancelar">
     <!-- v-show y no v-if: así no se pierde lo escrito al cambiar de pantalla -->
-    <MainForm v-show="pantalla === 'nuevo'" />
-    <RegistrosView v-show="pantalla === 'registros'" />
+    <MainForm ref="formulario" v-show="pantalla === 'nuevo'" />
+    <RegistrosView v-show="pantalla === 'registros'" :activa="pantalla === 'registros'" @ajustes="irAAjustes" />
 
     <nav class="nav" aria-label="Pantallas">
       <div class="selector" :class="{ segunda: pantalla === 'registros' }">
@@ -45,6 +89,8 @@ function cambiarPantalla(id: Pantalla) {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  /* El scroll vertical y el zoom siguen siendo del navegador; el arrastre horizontal llega como gesto */
+  touch-action: pan-y pinch-zoom;
 }
 
 .nav {
