@@ -35,7 +35,7 @@ Pensada para usarse con una mano. De arriba abajo:
 Al pulsar guardar se abre una ventana de **confirmación** con la cantidad, el concepto, la categoría (o el tipo) y la fecha. No se envía nada hasta pulsar "Enviar"; "Cerrar" vuelve al formulario sin perder lo escrito. Se pide también sin conexión.
 
 Tras confirmar:
-- Aparece arriba una tarjeta flotante que no bloquea el formulario y se puede cerrar con la X:
+- Aparece arriba una tarjeta flotante que no bloquea el formulario. Se cierra con la X o deslizándola hacia cualquier lado (dedo o ratón): sigue al dedo y se desvanece; al soltar, si se ha arrastrado al menos 80 px o con un gesto rápido, sale volando hacia ese lado; si no, vuelve a su sitio. Como va fuera del marco de pantallas, deslizarla no cambia de pantalla.
   - **Éxito** (verde): cantidad en grande, concepto, categoría y fecha elegida para el movimiento (p. ej. "18 dic 2026"). Se cierra sola a los 6 s.
   - **Guardado en el móvil** (azul): si no hay red, la petición no llega o la respuesta no es válida. Mismos datos y "Se enviará al volver la conexión". Se cierra sola a los 6 s y el formulario se vacía como tras un guardado.
   - **Error** (rojo, mismo diseño): "No se ha podido guardar", el motivo y los datos que se intentaron guardar. Se queda hasta cerrarla o volver a enviar. Sale cuando el servidor lo rechaza: el formulario conserva lo escrito (se corrige, p. ej. el token, y se vuelve a guardar) y el movimiento **no** queda en la cola. El motivo es siempre legible: el que da el script o "El servidor no ha dicho por qué" (nunca "undefined").

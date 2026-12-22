@@ -11,7 +11,17 @@ La base de conocimiento del proyecto está en [.claude/knowledge/README.md](.cla
 
 ## Flujo de agentes
 
-Para cambios no triviales: `requirements` → `analyst` → `worker` (en `.claude/agents/`).
+Los agentes están en `.claude/agents/`. Elige el flujo según el tamaño del cambio, di en una línea cuál usas y lánzalo sin esperar a que el usuario nombre los agentes: esta sección es su petición permanente de usarlos.
+
+- **Pequeño** (un texto, un estilo, un bug claro): directamente en el chat, sin agentes.
+- **Mediano** (se entiende qué se quiere, pero toca varios archivos o hay que elegir cómo hacerlo): `analyst` → `worker` → `reviewer`.
+- **Grande o difuso** (funcionalidad nueva o petición con dudas por resolver): `requirements` → `analyst` → `worker` → `reviewer`. Para y espera la aprobación del usuario tras los requisitos y tras el plan.
+
+Reglas:
+- Si dudas entre dos tamaños, elige el menor. Si toca algo de `contracts.md`, es mediano como mínimo.
+- Los agentes no ven el chat: pásales la petición, las decisiones ya tomadas y las rutas de los documentos. Al `reviewer`, dile también qué cambios sin commit había antes de empezar.
+- Si un agente devuelve preguntas, házselas al usuario; no las respondas por él.
+- Si el `reviewer` encuentra problemas de ejecución, corrígelos en el chat; si el fallo es del plan, vuelve al `analyst`. Tras corregir algo bloqueante, repite la revisión una vez; si sigue fallando, para y cuéntaselo al usuario.
 - Requisitos en `.claude/requirements/<slug>.md`.
 - Planes en `.claude/plans/<slug>.md` (el mismo slug).
 

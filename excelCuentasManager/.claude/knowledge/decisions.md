@@ -2,6 +2,12 @@
 
 Registro breve de decisiones tomadas y su motivo, para no volver a debatirlas. La más reciente va arriba. Formato: fecha · decisión · motivo · alternativas descartadas.
 
+## 2026-12-22 · Flujo de agentes según el tamaño del cambio, con `reviewer`
+- **Decisión**: cambios pequeños en el chat, medianos con `analyst` → `worker` → `reviewer`, y grandes o difusos con el flujo completo y aprobación del usuario tras los requisitos y el plan. Se añade `reviewer` (Sonnet, no modifica nada) y `requirements` pasa de Haiku a Sonnet. Las reglas están en [CLAUDE.md](../../CLAUDE.md).
+- **Motivo**: el `worker` comprobaba su propio trabajo, y un contrato roto no hace fallar el build; un requisito mal entendido estropea los pasos siguientes; el flujo completo es demasiado para un cambio pequeño.
+- **Descartado**: muchos agentes en paralelo (los cambios van en cadena y se pisarían los archivos).
+- **Amplía** el flujo del 2026-12-17.
+
 ## 2026-12-22 · Pendientes es una tercera pestaña
 - **Decisión**: pestaña fija "Pendientes" con insignia, que sustituye al diálogo de la cola; "Ver" de la franja lleva a ella. La navegación se calcula por el orden de `pantallas` (sin casos por pantalla). Reintentar uno es una tanda limitada a ese `id`; mientras hay una tanda, los botones de reintentar están deshabilitados. La cola guarda la `causa` del fallo (tres valores) como campo opcional sin validar.
 - **Motivo**: un sitio siempre a mano para ver lo que no está en la hoja; deshabilitar es más simple que encolar peticiones; validar `causa` descartaría las colas antiguas.

@@ -1,6 +1,6 @@
 ---
 name: worker
-description: Usar cuando existe un plan de implementación aprobado en .claude/plans/ y hay que ejecutarlo tal cual. Tercer paso del flujo requirements → analyst → worker. Sigue el plan al pie de la letra y no toma decisiones de diseño.
+description: Usar cuando existe un plan de implementación en .claude/plans/ y hay que ejecutarlo tal cual. Tercer paso del flujo requirements → analyst → worker → reviewer. Sigue el plan al pie de la letra y no toma decisiones de diseño.
 tools: Read, Edit, Write, Glob, Grep, PowerShell, Bash
 model: haiku
 ---
