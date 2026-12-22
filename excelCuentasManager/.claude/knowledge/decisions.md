@@ -2,6 +2,11 @@
 
 Registro breve de decisiones tomadas y su motivo, para no volver a debatirlas. La más reciente va arriba. Formato: fecha · decisión · motivo · alternativas descartadas.
 
+## 2026-12-22 · Sugerencias de concepto, lista propia en cada dispositivo
+- **Decisión**: lista en `localStorage`, apuntada al guardar (en la hoja o en la cola) y rellenada una sola vez con lo descargado del año actual (en enero, también el anterior), controlada por una marca. En enero no se rellena hasta tener los dos años o saber que el anterior no existe. Al rellenar, `veces` es el máximo y no la suma. Desplegable propio hacia arriba, con lo más usado junto al campo y las ✕ en una columna aparte del `listbox`.
+- **Motivo**: escribir menos sin peticiones ni cambios en el script; la marca evita que vuelvan las sugerencias quitadas; una opción de un `listbox` no admite botones dentro.
+- **Descartado**: rellenar "si la lista está vacía"; `<datalist>` (sin ✕ ni control de orden y posición); sincronizar entre dispositivos; sacar las sugerencias de las copias de cada año.
+
 ## 2026-12-22 · Modo oscuro con variables de color y atributo en `<html>`
 - **Decisión**: todos los colores son variables por papel en `style.css`, con un valor claro y otro oscuro; `data-tema` en `<html>` elige. Lo pone un script en línea de `index.html` antes de pintar. Sin elección guardada se sigue el sistema. El botón está en la cabecera de Nuevo. La marca se separa en `--brand` (texto, se aclara en oscuro) y `--brand-fondo` (rellenos con texto blanco). El manifest no cambia.
 - **Motivo**: un solo sitio para los colores; contraste AA de los textos en oscuro (el claro no cambia); sin destello blanco al abrir.

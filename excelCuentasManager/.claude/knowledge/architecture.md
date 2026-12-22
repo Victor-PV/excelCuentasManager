@@ -39,10 +39,12 @@ Cada archivo empieza con un comentario que explica para qué sirve.
 | [src/components/nuevo/SelectorTipo.vue](../../src/components/nuevo/SelectorTipo.vue) | Gasto / Ingreso / Inversión |
 | [src/components/nuevo/RejillaCategorias.vue](../../src/components/nuevo/RejillaCategorias.vue) | Categorías y botón "Más" |
 | [src/components/nuevo/SelectorFecha.vue](../../src/components/nuevo/SelectorFecha.vue) | Hoy / Ayer / Otra |
+| [src/components/nuevo/CampoConcepto.vue](../../src/components/nuevo/CampoConcepto.vue) | Campo Concepto y su desplegable de sugerencias |
 | [src/components/nuevo/BarraCantidad.vue](../../src/components/nuevo/BarraCantidad.vue) | Cantidad y botón de guardar |
 | [src/components/nuevo/DialogoConfirmar.vue](../../src/components/nuevo/DialogoConfirmar.vue) | Confirmación antes de enviar |
 | [src/components/nuevo/TarjetaResultado.vue](../../src/components/nuevo/TarjetaResultado.vue) | Tarjeta de éxito, error o "Guardado en el móvil". Va con `Teleport` a `body`: sigue visible si se cambia de pantalla mientras se muestra |
 | [src/formulario.ts](../../src/formulario.ts) | Tipos de movimiento, fecha elegida y lectura de la cantidad |
+| [src/conceptos.ts](../../src/conceptos.ts) | Lista de conceptos usados: apuntar (desde MainForm, al guardar), borrar, relleno inicial (desde useRegistros) y sugerir |
 | [src/composables/useToken.ts](../../src/composables/useToken.ts) | Token y apertura de Ajustes |
 | [src/composables/useCatalogoRemoto.ts](../../src/composables/useCatalogoRemoto.ts) | Descarga del catálogo y su aviso |
 | [src/composables/useEnvio.ts](../../src/composables/useEnvio.ts) | Confirmación, envío desde el formulario y copia en la cola mientras dura |
@@ -110,7 +112,7 @@ Cada archivo empieza con un comentario que explica para qué sirve.
 3. Calcula la fecha (Hoy/Ayer/Otra) y la descompone en `anio`, `mes` (abreviatura) y `dia`.
 4. Calcula `tipoGasto`: si es un gasto, el `value` de la categoría; si no, el que da el catálogo.
 5. Abre el diálogo de confirmación.
-6. Al confirmar, se guarda en la cola (marcado como "en directo", para que ninguna tanda lo coja) y, si hay red, `enviarMovimiento` (envio.ts). `ok` → se quita de la cola, tarjeta verde y se vacía la cola; `rechazado` → se quita de la cola, tarjeta roja y el formulario se conserva; `fallo` o sin red → se queda como pendiente, tarjeta azul (ver [contracts.md](contracts.md)).
+6. Al confirmar, se guarda en la cola (marcado como "en directo", para que ninguna tanda lo coja) y, si hay red, `enviarMovimiento` (envio.ts). `ok` → se quita de la cola, tarjeta verde y se vacía la cola; `rechazado` → se quita de la cola, tarjeta roja y el formulario se conserva; `fallo` o sin red → se queda como pendiente, tarjeta azul (ver [contracts.md](contracts.md)). Si queda en la hoja o en la cola, MainForm apunta el concepto escrito (conceptos.ts).
 
 ## Recetas para cambios típicos
 

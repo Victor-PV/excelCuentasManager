@@ -8,6 +8,7 @@ import AppIcon from './AppIcon.vue'
 import AvisoFallo from './AvisoFallo.vue'
 import FranjaPendientes from './cola/FranjaPendientes.vue'
 import BarraCantidad from './nuevo/BarraCantidad.vue'
+import CampoConcepto from './nuevo/CampoConcepto.vue'
 import DialogoConfirmar from './nuevo/DialogoConfirmar.vue'
 import PanelAjustes from './nuevo/PanelAjustes.vue'
 import RejillaCategorias from './nuevo/RejillaCategorias.vue'
@@ -16,6 +17,7 @@ import SelectorTipo from './nuevo/SelectorTipo.vue'
 import TarjetaResultado from './nuevo/TarjetaResultado.vue'
 import { catalogoActual, type Catalogo } from '../catalogo'
 import { iconoGasto } from '../categorias'
+import { anotarConcepto } from '../conceptos'
 import { useCatalogoRemoto } from '../composables/useCatalogoRemoto'
 import { useCola } from '../composables/useCola'
 import { useEnvio } from '../composables/useEnvio'
@@ -98,6 +100,10 @@ const {
 // Categoría con su nombre e icono de la app, si se reconoce
 const categoriaGuardada = computed(() => categorias.value.find(c => c.value === resultTipoGasto.value))
 
+// Lo que se apuntará en las sugerencias si el movimiento queda guardado. null si el concepto se
+// dejó vacío: el nombre por defecto no se apunta (aunque escrito a mano sí)
+let porApuntar: { texto: string; tipoGasto: string } | null = null
+
 const confirmacion = ref<InstanceType<typeof DialogoConfirmar> | null>(null)
 const { loading, pendiente, pedirConfirmacion, confirmarEnvio } = useEnvio({
   resultado,
@@ -105,6 +111,9 @@ const { loading, pendiente, pedirConfirmacion, confirmarEnvio } = useEnvio({
   cerrarDialogo: () => confirmacion.value?.cerrar(),
   // Se conservan tipo, categoría y fecha para apuntar varios seguidos
   alGuardar: () => {
+    // Una vez por movimiento, en la hoja o en la cola; los reenvíos de la cola no pasan por aquí
+    if (porApuntar) anotarConcepto(porApuntar.texto, porApuntar.tipoGasto)
+    porApuntar = null
     concepto.value = ''
     cantidadTexto.value = ''
   }
@@ -120,6 +129,13 @@ function aplicarCatalogo(nuevo: Catalogo) {
   if (pendiente.value && !validos.includes(pendiente.value.tipoGasto)) confirmacion.value?.cerrar()
 }
 const { avisoCatalogo, cargandoCatalogo, cargarCatalogo } = useCatalogoRemoto(token, aplicarCatalogo)
+
+// Al elegir una sugerencia. Ingreso e Inversión no tienen categoría, y una que ya no existe se ignora
+function elegirSugerencia(value: string) {
+  if (tipo.value !== 'gasto' || !catalogo.value.gastos.some(g => g.value === value)) return
+  categoria.value = value
+  verTodas.value = false // como al elegirla en la rejilla: plegada, se ve la elegida
+}
 
 // Valida y pide confirmación; no envía nada
 function handleSubmit() {
@@ -144,6 +160,8 @@ function handleSubmit() {
     cantidad
   }
 
+  const escrito = concepto.value.trim()
+  porApuntar = escrito ? { texto: escrito, tipoGasto: payload.tipoGasto } : null
   pedirConfirmacion(payload, fecha)
 }
 </script>
@@ -184,9 +202,7 @@ function handleSubmit() {
 
         <SelectorFecha v-model:modo="modoFecha" v-model:fecha="fechaOtra" :abajo="tipo !== 'gasto'" />
 
-        <label for="concepto" class="section-label">Concepto</label>
-        <!-- Sin "required": vacío se guarda con el nombre de la categoría (el placeholder) -->
-        <input id="concepto" v-model="concepto" type="text" class="text-input" :placeholder="conceptoPorDefecto" />
+        <CampoConcepto v-model="concepto" :tipo="tipo" :placeholder="conceptoPorDefecto" @elegir="elegirSugerencia" />
 
         <BarraCantidad v-model="cantidadTexto" :texto-boton="textoBoton" />
       </fieldset>
@@ -220,7 +236,6 @@ function handleSubmit() {
 </template>
 
 <style scoped src="../estilos/botones.css"></style>
-<style scoped src="../estilos/campos.css"></style>
 
 <style scoped>
 .app {
@@ -281,10 +296,5 @@ fieldset {
 
 form.enviando {
   opacity: 0.6;
-}
-
-.text-input {
-  width: 100%;
-  scroll-margin-bottom: 220px; /* que la barra inferior no lo tape al enfocarlo */
 }
 </style>
