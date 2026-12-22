@@ -120,8 +120,13 @@ Datos: se pide el año entero; cambiar de mes dentro del año no hace peticiones
 - Si no hay token guardado, Ajustes se abre automáticamente y no se puede enviar.
 - El token se guarda en el navegador (`localStorage`) y se envía con cada movimiento y al pedir el catálogo.
 
+## Modo oscuro
+
+- En la cabecera de Nuevo, a la izquierda de Ajustes, un botón cambia entre claro y oscuro: enseña una luna en claro y un sol en oscuro. Vale para toda la app.
+- La primera vez se sigue el tema del sistema, también si cambia con la app abierta. En cuanto se pulsa el botón, la elección se recuerda en el móvil y el sistema deja de influir. Si no se puede guardar, vale hasta cerrar la app.
+- El tema se aplica antes de pintar, sin destello blanco.
+
 ## Lo que la app NO hace (hoy)
 
 - No edita ni borra movimientos: eso se hace en la hoja de cálculo.
 - No funciona del todo sin conexión: el catálogo y los movimientos ya consultados se ven gracias a las copias guardadas y lo apuntado se queda en una cola, pero no se envía nada con la app cerrada.
-- No tiene modo oscuro: siempre usa el tema claro, por decisión de diseño (ver [decisions.md](decisions.md)).

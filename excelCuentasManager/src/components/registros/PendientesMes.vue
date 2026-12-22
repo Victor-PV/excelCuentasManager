@@ -105,7 +105,7 @@ li {
 }
 
 .marca.malo {
-  color: #c62828;
+  color: var(--rojo);
 }
 
 .importe {

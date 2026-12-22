@@ -2,6 +2,12 @@
 
 Registro breve de decisiones tomadas y su motivo, para no volver a debatirlas. La más reciente va arriba. Formato: fecha · decisión · motivo · alternativas descartadas.
 
+## 2026-12-22 · Modo oscuro con variables de color y atributo en `<html>`
+- **Decisión**: todos los colores son variables por papel en `style.css`, con un valor claro y otro oscuro; `data-tema` en `<html>` elige. Lo pone un script en línea de `index.html` antes de pintar. Sin elección guardada se sigue el sistema. El botón está en la cabecera de Nuevo. La marca se separa en `--brand` (texto, se aclara en oscuro) y `--brand-fondo` (rellenos con texto blanco). El manifest no cambia.
+- **Motivo**: un solo sitio para los colores; contraste AA de los textos en oscuro (el claro no cambia); sin destello blanco al abrir.
+- **Descartado**: solo `prefers-color-scheme` (no permite elegir); repetir la paleta oscura en una media query; `light-dark()` (poco compatible); invertir colores con `filter`.
+- **Sustituye** a "Solo tema claro" del 2026-12-17.
+
 ## 2026-12-22 · Flujo de agentes según el tamaño del cambio, con `reviewer`
 - **Decisión**: cambios pequeños en el chat, medianos con `analyst` → `worker` → `reviewer`, y grandes o difusos con el flujo completo y aprobación del usuario tras los requisitos y el plan. Se añade `reviewer` (Sonnet, no modifica nada) y `requirements` pasa de Haiku a Sonnet. Las reglas están en [CLAUDE.md](../../CLAUDE.md).
 - **Motivo**: el `worker` comprobaba su propio trabajo, y un contrato roto no hace fallar el build; un requisito mal entendido estropea los pasos siguientes; el flujo completo es demasiado para un cambio pequeño.
@@ -94,9 +100,8 @@ Registro breve de decisiones tomadas y su motivo, para no volver a debatirlas. L
 - **Motivo**: el antiguo botón ↺ junto a "Enviar" borraba el token y era fácil pulsarlo sin querer; `prompt()` es mala UX.
 - **Se mantiene** la clave de `localStorage` para no perder los tokens ya guardados.
 
-## 2026-12-17 · Solo tema claro
+## 2026-12-17 · Solo tema claro (sustituida el 2026-12-22)
 - **Motivo**: el CSS anterior mezclaba modo oscuro global con una tarjeta blanca fija y quedaba roto en modo oscuro. Se fuerza `color-scheme: light`.
-- **Revisable** si se quiere soporte real de modo oscuro.
 
 ## 2026-12-17 · Fuente del sistema
 - **Motivo**: se declaraba 'Mulish' pero nunca se cargaba. Se usa la fuente del sistema para no depender de Google Fonts.

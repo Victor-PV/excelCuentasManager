@@ -105,7 +105,7 @@ defineExpose({ enfocar: () => titulo.value?.focus({ preventScroll: true }) })
   flex-direction: column;
   text-align: left;
   color: var(--ink);
-  background: #ffffff;
+  background: var(--fondo);
 }
 
 .top {
@@ -158,13 +158,13 @@ h2:focus {
 .aviso {
   margin: 4px 0;
   font-size: 0.85rem;
-  color: #7a4b00;
+  color: var(--ambar);
 }
 
 h3 {
   margin: 14px 0 0;
   padding-bottom: 4px;
-  border-bottom: 1px solid #e3e6eb;
+  border-bottom: 1px solid var(--line-suave);
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--muted);
@@ -188,8 +188,8 @@ ul {
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: #e8f5e9;
-  color: #2e7d32;
+  background: var(--verde-suave);
+  color: var(--verde);
   font-size: 2rem;
 }
 

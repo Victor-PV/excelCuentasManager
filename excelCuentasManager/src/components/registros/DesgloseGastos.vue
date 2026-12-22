@@ -51,18 +51,18 @@ const filas = computed(() =>
   flex-shrink: 0;
   padding: 0 6px;
   border-radius: 8px;
-  background: #f0f2f5;
+  background: var(--carril);
   font-size: 0.7rem;
   line-height: 16px;
   white-space: nowrap;
 }
 
 .chip.bueno {
-  background: #e8f5e9;
+  background: var(--verde-suave);
 }
 
 .chip.malo {
-  background: #fdecea;
+  background: var(--rojo-suave);
 }
 
 .desglose {
@@ -123,7 +123,7 @@ const filas = computed(() =>
   display: block;
   height: 6px;
   border-radius: 3px;
-  background: #f0f2f5;
+  background: var(--carril);
   overflow: hidden;
 }
 

@@ -20,6 +20,7 @@ import { useCatalogoRemoto } from '../composables/useCatalogoRemoto'
 import { useCola } from '../composables/useCola'
 import { useEnvio } from '../composables/useEnvio'
 import { useResultado } from '../composables/useResultado'
+import { useTema } from '../composables/useTema'
 import { useToken } from '../composables/useToken'
 import { MESES } from '../config'
 import type { MovimientoEnvio } from '../envio'
@@ -43,6 +44,9 @@ const emit = defineEmits<{
 
 // Solo para volver a medir las categorías cuando aparece o desaparece la franja de pendientes
 const { cola } = useCola()
+
+// ---- Tema claro / oscuro ----
+const { tema, alternarTema } = useTema()
 
 // ---- Lo que se rellena ----
 // Vive aquí, y no en cada bloque, para montar el envío y para vaciar solo lo que toca al guardar
@@ -148,7 +152,15 @@ function handleSubmit() {
   <div class="app">
     <header class="top">
       <h2>Gestor gastos</h2>
-      <button type="button" class="icon-btn" aria-label="Ajustes" @click="toggleAjustes"><AppIcon name="settings" /></button>
+      <div class="acciones">
+        <button
+          type="button"
+          class="icon-btn"
+          :aria-label="tema === 'oscuro' ? 'Activar modo claro' : 'Activar modo oscuro'"
+          @click="alternarTema"
+        ><AppIcon :name="tema === 'oscuro' ? 'sun' : 'moon'" /></button>
+        <button type="button" class="icon-btn" aria-label="Ajustes" @click="toggleAjustes"><AppIcon name="settings" /></button>
+      </div>
     </header>
 
     <PanelAjustes v-if="showAjustes" v-model="tokenInput" :sin-token="!token" @guardar="guardarToken" />
@@ -223,7 +235,7 @@ function handleSubmit() {
   box-sizing: border-box;
   text-align: left;
   color: var(--ink);
-  background: #ffffff;
+  background: var(--fondo);
 }
 
 .top {
@@ -247,13 +259,17 @@ form {
   font-weight: 600;
 }
 
+.acciones {
+  display: flex;
+  margin-right: -11px;
+}
+
 .icon-btn {
   color: var(--brand);
   cursor: pointer;
   background: none;
   border: none;
   padding: 11px;
-  margin-right: -11px;
   font-size: 1.4rem;
   line-height: 1;
 }

@@ -1,12 +1,64 @@
 /* Estilos globales: colores (variables), fuente y foco. Los estilos de cada pieza van en su
-   .vue, y los que comparten varias, en src/estilos/. */
+   .vue, y los que comparten varias, en src/estilos/.
+   TODOS los colores de la app se definen aquí, con nombre por su papel: en :root los del tema
+   claro y en :root[data-tema='oscuro'] los del oscuro. Un color nuevo necesita los dos valores.
+   data-tema lo pone index.html antes de pintar y lo cambia composables/useTema.ts. */
 :root {
-  --brand: #107490;
-  --brand-dark: #095266;
-  --brand-soft: #e6f1f4;
+  /* Fondos */
+  --fondo: #ffffff; /* página y barras fijas */
+  --superficie: #ffffff; /* tarjetas, botones con borde, campos, diálogo, desplegable */
+  --panel: #f4f6f8; /* panel de Ajustes */
+  --carril: #f0f2f5; /* fondo de selectores, barras de progreso y chips neutros */
+  --pastilla: #ffffff; /* opción activa dentro de un carril */
+
+  /* Textos y líneas */
   --ink: #1a2744;
   --muted: #5e6b7a;
-  --line: #d0d5dd;
+  --placeholder: #757575; /* texto de ejemplo de los campos */
+  --tenue: #878787; /* símbolo € junto a la cantidad */
+  --line: #d0d5dd; /* bordes de campos y botones */
+  --line-suave: #e3e6eb; /* separadores y bordes de tarjetas */
+
+  /* Marca */
+  --brand: #107490; /* texto, iconos, bordes y barras */
+  --brand-fondo: #107490; /* rellenos con texto blanco */
+  --brand-fondo-activo: #095266; /* esos rellenos al pasar o pulsar */
+  --brand-soft: #e6f1f4;
+  --brand-soft-texto: #0b5468; /* texto sobre --brand-soft */
+  --brand-resalte-texto: #095266; /* coincidencia resaltada en la búsqueda */
+  --sobre-color: #ffffff; /* texto e iconos sobre un relleno de color */
+  --grafico-barra: #9fc7d2; /* meses que no son el actual */
+
+  /* Estados */
+  --verde: #2e7d32;
+  --verde-suave: #e8f5e9;
+  --rojo: #c62828; /* cifras negativas y marca "No guardado" */
+  --rojo-error: #b3261e; /* errores y "Descartar" en Pendientes */
+  --rojo-suave: #fdecea;
+  --insignia-fondo: #c62828;
+  --ambar: #7a4b00;
+  --ambar-suave: #fff6e5;
+
+  /* Tarjeta de resultado: éxito, error y guardado en el móvil */
+  --ok-tono: #2e7d32;
+  --ok-fondo: rgba(190, 233, 193, 0.55);
+  --ok-borde: #5fae64;
+  --ok-texto: #0f3d14;
+  --err-tono: #b3261e;
+  --err-fondo: rgba(252, 198, 194, 0.55);
+  --err-borde: #dc7a73;
+  --err-texto: #5c110c;
+  --movil-fondo: rgba(185, 222, 236, 0.6);
+  --movil-borde: #4f9db6;
+  --movil-texto: #08394a;
+  --etiqueta-fondo: rgba(255, 255, 255, 0.7);
+
+  /* Sombras */
+  --sombra-pastilla: rgba(0, 0, 0, 0.12);
+  --sombra-dialogo: rgba(26, 39, 68, 0.3);
+  --sombra-flotante: rgba(26, 39, 68, 0.2);
+  --sombra-boton: rgba(9, 82, 102, 0.35);
+
   /* Alto del selector inferior de pantallas (BarraNavegacion.vue) */
   --nav-alto: calc(62px + env(safe-area-inset-bottom));
 
@@ -14,10 +66,9 @@
   line-height: 1.5;
   font-weight: 400;
 
-  /* La app solo tiene tema claro */
   color-scheme: light;
-  color: #1a2744;
-  background-color: #ffffff;
+  color: var(--ink);
+  background-color: var(--fondo);
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -26,18 +77,87 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+
+  --fondo: #121619; /* el mismo valor está en index.html y en useTema.ts */
+  --superficie: #1b2126;
+  --panel: #20272d;
+  --carril: #242b31;
+  --pastilla: #333c44;
+
+  --ink: #e7ecf2;
+  --muted: #a3b0bd;
+  --placeholder: #8b97a3;
+  --tenue: #8b97a3;
+  --line: #3a444e;
+  --line-suave: #2a323a;
+
+  --brand: #4fb8d4;
+  --brand-fondo: #107490;
+  --brand-fondo-activo: #0c627a;
+  --brand-soft: #173540;
+  --brand-soft-texto: #a5e0ee;
+  --brand-resalte-texto: #c3eef8;
+  --sobre-color: #ffffff;
+  --grafico-barra: #3d7686;
+
+  --verde: #7bcf80;
+  --verde-suave: #1a3320;
+  --rojo: #ff8a80;
+  --rojo-error: #ff8a80;
+  --rojo-suave: #3d1f1e;
+  --insignia-fondo: #c62828;
+  --ambar: #f2c46d;
+  --ambar-suave: #372a10;
+
+  --ok-tono: #2e7d32;
+  --ok-fondo: rgba(25, 56, 30, 0.92);
+  --ok-borde: #4e9a54;
+  --ok-texto: #d7f0d9;
+  --err-tono: #b3261e;
+  --err-fondo: rgba(72, 28, 25, 0.92);
+  --err-borde: #c4605a;
+  --err-texto: #ffdcd8;
+  --movil-fondo: rgba(16, 50, 62, 0.92);
+  --movil-borde: #3d8ba3;
+  --movil-texto: #d3f1f9;
+  --etiqueta-fondo: rgba(255, 255, 255, 0.12);
+
+  --sombra-pastilla: rgba(0, 0, 0, 0.45);
+  --sombra-dialogo: rgba(0, 0, 0, 0.6);
+  --sombra-flotante: rgba(0, 0, 0, 0.55);
+  --sombra-boton: rgba(0, 0, 0, 0.5);
+}
+
+/* El fondo de los diálogos va aparte: en navegadores algo antiguos ::backdrop no hereda las
+   variables de :root */
+::backdrop {
+  --velo: rgba(26, 39, 68, 0.45);
+}
+
+[data-tema='oscuro'] ::backdrop {
+  --velo: rgba(0, 0, 0, 0.65);
+}
+
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: #ffffff;
+  background-color: var(--fondo);
 }
 
 #app {
   width: 100%;
 }
 
+/* El gris del navegador es el mismo en los dos temas y en oscuro no se lee */
+::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+
 button:focus-visible,
 input:focus-visible {
-  outline: 2px solid #107490;
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
 }

@@ -25,7 +25,7 @@ const tipo = defineModel<Tipo>({ required: true }) // v-model: tipo elegido
 /* Selector de tipo */
 .seg {
   display: flex;
-  background: #f0f2f5;
+  background: var(--carril);
   border-radius: 12px;
   padding: 3px;
   margin-top: 8px;
@@ -44,10 +44,10 @@ const tipo = defineModel<Tipo>({ required: true }) // v-model: tipo elegido
 }
 
 .seg button.on {
-  background: #ffffff;
+  background: var(--pastilla);
   color: var(--brand);
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 1px 3px var(--sombra-pastilla);
 }
 
 /* En pantallas bajas se aprietan los espacios para que quepa todo */

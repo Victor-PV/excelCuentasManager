@@ -47,6 +47,7 @@ Cada archivo empieza con un comentario que explica para qué sirve.
 | [src/composables/useCatalogoRemoto.ts](../../src/composables/useCatalogoRemoto.ts) | Descarga del catálogo y su aviso |
 | [src/composables/useEnvio.ts](../../src/composables/useEnvio.ts) | Confirmación, envío desde el formulario y copia en la cola mientras dura |
 | [src/composables/useResultado.ts](../../src/composables/useResultado.ts) | Datos de la tarjeta de resultado |
+| [src/composables/useTema.ts](../../src/composables/useTema.ts) | Tema claro u oscuro: botón, elección guardada, tema del sistema y meta `theme-color` |
 
 ### Envío y cola sin conexión
 
@@ -97,8 +98,8 @@ Cada archivo empieza con un comentario que explica para qué sirve.
 | [src/categorias.ts](../../src/categorias.ts) | Nombre, icono y clase de cada `tipoGasto` |
 | [src/components/AvisoFallo.vue](../../src/components/AvisoFallo.vue) | Franja ámbar con "Reintentar" |
 | [src/components/AppIcon.vue](../../src/components/AppIcon.vue) / [src/icons.ts](../../src/icons.ts) | Iconos de línea |
-| [src/style.css](../../src/style.css) | Colores y estilos globales |
-| [vite.config.ts](../../vite.config.ts) / [index.html](../../index.html) | `base`, manifest PWA y metas |
+| [src/style.css](../../src/style.css) | Todas las variables de color (claro y oscuro) y estilos globales |
+| [vite.config.ts](../../vite.config.ts) / [index.html](../../index.html) | `base`, manifest PWA y metas; `index.html` aplica además el tema antes de pintar |
 
 ## Flujo de un envío
 
@@ -144,7 +145,7 @@ El ejemplo a copiar es Pendientes. El deslizamiento, el sentido de la transició
 3. Si no es una vista del mes, revisar ahí las condiciones `vista === 'anio'` (tarjetas y computed `soloAnio`, que gobierna flechas, selector y botón de abajo; la búsqueda también lo activa).
 
 ### Cambiar colores
-Variables `--brand`, `--ink`… en `:root` de [style.css](../../src/style.css). Hay tonos escritos a mano (grises `#f0f2f5` y `#e3e6eb`, verde y rojo de la tarjeta de resultado, ámbar de [AvisoFallo.vue](../../src/components/AvisoFallo.vue)): buscarlos en `src/`.
+Todos están en [style.css](../../src/style.css), con nombre por su papel: en `:root` el tema claro y en `:root[data-tema='oscuro']` el oscuro (el `--velo` de los diálogos, en `::backdrop`). No escribir colores literales en los `.vue` ni en `src/estilos/`; un color nuevo necesita los dos valores. Texto o icono de marca: `--brand`; relleno con texto blanco: `--brand-fondo`. El fondo oscuro `#121619` está repetido en [index.html](../../index.html) y [useTema.ts](../../src/composables/useTema.ts).
 
 ### Cambiar el formato de los importes
 Todo pasa por [formato.ts](../../src/formato.ts): `euros()` en Registros y `importe()` en la confirmación y la tarjeta de resultado. No formatear importes con `toLocaleString`/`Intl` en otros sitios, o volverán a salir sin punto de miles con 4 cifras.

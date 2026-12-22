@@ -109,7 +109,7 @@ button {
   padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: #ffffff;
+  background: var(--superficie);
   font-size: 0.9rem;
 }
 

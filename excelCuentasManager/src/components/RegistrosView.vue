@@ -262,8 +262,8 @@ h2 {
   padding: 0 18px;
   border: none;
   border-radius: 12px;
-  background: var(--brand);
-  color: #ffffff;
+  background: var(--brand-fondo);
+  color: var(--sobre-color);
   font-weight: 600;
 }
 

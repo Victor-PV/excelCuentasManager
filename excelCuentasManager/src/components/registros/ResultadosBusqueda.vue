@@ -105,7 +105,7 @@ h3 {
   gap: 8px;
   margin: 14px 0 4px;
   padding-bottom: 4px;
-  border-bottom: 1px solid #e3e6eb;
+  border-bottom: 1px solid var(--line-suave);
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--muted);
@@ -160,7 +160,7 @@ button {
 mark {
   border-radius: 3px;
   background: var(--brand-soft);
-  color: var(--brand-dark);
+  color: var(--brand-resalte-texto);
   font-weight: 700;
 }
 

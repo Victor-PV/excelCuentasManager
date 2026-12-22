@@ -165,10 +165,10 @@ function alCancelar() {
   width: min(448px, calc(100% - 32px));
   box-sizing: border-box;
   /* Verde; .err cambia los mismos tonos a rojo */
-  --tono: #2e7d32;
-  --tono-fondo: rgba(190, 233, 193, 0.55);
-  --tono-borde: #5fae64;
-  --tono-texto: #0f3d14;
+  --tono: var(--ok-tono);
+  --tono-fondo: var(--ok-fondo);
+  --tono-borde: var(--ok-borde);
+  --tono-texto: var(--ok-texto);
   display: flex;
   align-items: flex-start;
   gap: 14px;
@@ -180,21 +180,21 @@ function alCancelar() {
   backdrop-filter: blur(3px);
   border: 1.5px solid var(--tono-borde);
   border-radius: 18px;
-  box-shadow: 0 12px 32px rgba(26, 39, 68, 0.2);
+  box-shadow: 0 12px 32px var(--sombra-flotante);
 }
 
 .result.err {
-  --tono: #b3261e;
-  --tono-fondo: rgba(252, 198, 194, 0.55);
-  --tono-borde: #dc7a73;
-  --tono-texto: #5c110c;
+  --tono: var(--err-tono);
+  --tono-fondo: var(--err-fondo);
+  --tono-borde: var(--err-borde);
+  --tono-texto: var(--err-texto);
 }
 
 .result.movil {
-  --tono: var(--brand);
-  --tono-fondo: rgba(185, 222, 236, 0.6);
-  --tono-borde: #4f9db6;
-  --tono-texto: #08394a;
+  --tono: var(--brand-fondo);
+  --tono-fondo: var(--movil-fondo);
+  --tono-borde: var(--movil-borde);
+  --tono-texto: var(--movil-texto);
 }
 
 .result-icon {
@@ -205,7 +205,7 @@ function alCancelar() {
   height: 44px;
   border-radius: 50%;
   background: var(--tono);
-  color: #ffffff;
+  color: var(--sobre-color);
   font-size: 1.6rem;
 }
 

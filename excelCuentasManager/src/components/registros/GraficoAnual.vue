@@ -127,7 +127,7 @@ const columnas = computed(() => {
   width: 70%;
   min-height: 2px;
   border-radius: 4px 4px 0 0;
-  background: #9fc7d2;
+  background: var(--grafico-barra);
 }
 
 .columna.actual .barra {
